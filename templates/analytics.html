@@ -1,0 +1,1254 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLYBIT | Advanced Analytics</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg:#080f1c;
+            --sidebar:#0b1423;
+            --panel:#101c2d;
+            --panel2:#0d1929;
+            --border:#1c2b40;
+            --text:#e9f0fa;
+            --muted:#8292a9;
+            --blue:#4b9cff;
+            --green:#43d6a0;
+            --orange:#f5ad57;
+            --red:#fb7185;
+            --purple:#a78bfa;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            background:var(--bg);
+            color:var(--text);
+            font-family:'DM Sans',sans-serif;
+            min-height:100vh;
+        }
+
+        .layout { display:flex; min-height:100vh; }
+
+        .sidebar {
+            width:245px;
+            flex-shrink:0;
+            background:var(--sidebar);
+            border-right:1px solid var(--border);
+            padding:25px 17px;
+            display:flex;
+            flex-direction:column;
+        }
+
+        .brand {
+            font-family:'Space Grotesk',sans-serif;
+            font-size:25px;
+            font-weight:700;
+            color:var(--blue);
+            padding:5px 10px;
+        }
+
+        .brand-subtitle {
+            font-size:10px;
+            letter-spacing:2px;
+            color:var(--muted);
+            padding:4px 10px 30px;
+        }
+
+        .nav-label {
+            color:#65758d;
+            font-size:10px;
+            font-weight:700;
+            letter-spacing:1.5px;
+            padding:12px 10px;
+        }
+
+        .nav-link {
+            display:flex;
+            align-items:center;
+            gap:12px;
+            padding:12px 13px;
+            border-radius:8px;
+            margin-bottom:5px;
+            text-decoration:none;
+            color:var(--muted);
+            font-size:13px;
+            transition:.2s;
+        }
+
+        .nav-link:hover,.nav-link.active {
+            background:#14243a;
+            color:var(--blue);
+        }
+
+        .sidebar-footer {
+            margin-top:auto;
+            border-top:1px solid var(--border);
+            padding:18px 10px 0;
+            color:var(--muted);
+            font-size:11px;
+            line-height:1.8;
+        }
+
+        .main {
+            flex:1;
+            min-width:0;
+            padding:30px;
+        }
+
+        .topbar {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:15px;
+            flex-wrap:wrap;
+            margin-bottom:30px;
+        }
+
+        .page-title {
+            font-family:'Space Grotesk',sans-serif;
+            font-size:27px;
+            font-weight:700;
+        }
+
+        .page-subtitle {
+            color:var(--muted);
+            font-size:12px;
+            margin-top:7px;
+        }
+
+        .top-actions {
+            display:flex;
+            gap:10px;
+            align-items:center;
+        }
+
+        .back-link {
+            text-decoration:none;
+            color:var(--blue);
+            border:1px solid var(--border);
+            padding:11px 15px;
+            border-radius:8px;
+            font-size:12px;
+        }
+
+        .simulation-tag {
+            border:1px solid #725329;
+            background:#302416;
+            color:#f5c77a;
+            padding:8px 11px;
+            border-radius:7px;
+            font-size:10px;
+            letter-spacing:1px;
+        }
+
+        .section { margin-bottom:28px; }
+
+        .section-heading {
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:10px;
+            margin-bottom:15px;
+            flex-wrap:wrap;
+        }
+
+        .section-heading h2 {
+            font-family:'Space Grotesk',sans-serif;
+            font-size:17px;
+        }
+
+        .section-description {
+            color:var(--muted);
+            font-size:11px;
+        }
+
+        .cards {
+            display:grid;
+            grid-template-columns:repeat(4,minmax(0,1fr));
+            gap:15px;
+        }
+
+        .card {
+            background:linear-gradient(145deg,var(--panel),var(--panel2));
+            border:1px solid var(--border);
+            border-radius:12px;
+            padding:20px;
+            min-width:0;
+            transition:.2s;
+        }
+
+        .card:hover {
+            transform:translateY(-2px);
+            border-color:#345273;
+        }
+
+        .card-label {
+            color:var(--muted);
+            font-size:12px;
+            margin-bottom:15px;
+        }
+
+        .card-value {
+            font-family:'Space Grotesk',sans-serif;
+            font-size:28px;
+            font-weight:700;
+            overflow-wrap:anywhere;
+        }
+
+        .card-note {
+            color:var(--muted);
+            font-size:10px;
+            margin-top:9px;
+        }
+
+        .blue { color:var(--blue); }
+        .green { color:var(--green); }
+        .orange { color:var(--orange); }
+        .red { color:var(--red); }
+        .purple { color:var(--purple); }
+
+        .charts {
+            display:grid;
+            grid-template-columns:repeat(2,minmax(0,1fr));
+            gap:16px;
+        }
+
+        .panel {
+            background:var(--panel);
+            border:1px solid var(--border);
+            border-radius:12px;
+            padding:20px;
+            min-width:0;
+        }
+
+        .panel h3 {
+            font-family:'Space Grotesk',sans-serif;
+            font-size:14px;
+            margin-bottom:6px;
+        }
+
+        .panel-subtitle {
+            color:var(--muted);
+            font-size:10px;
+            margin-bottom:18px;
+        }
+
+        .chart-container {
+            position:relative;
+            height:290px;
+            width:100%;
+        }
+
+        .table-wrapper { overflow-x:auto; }
+
+        table {
+            width:100%;
+            border-collapse:collapse;
+            min-width:600px;
+        }
+
+        th,td {
+            padding:14px 13px;
+            text-align:left;
+            border-bottom:1px solid var(--border);
+            font-size:12px;
+            white-space:nowrap;
+        }
+
+        th {
+            background:#142237;
+            color:var(--muted);
+            font-size:10px;
+            letter-spacing:.7px;
+            text-transform:uppercase;
+            font-weight:700;
+        }
+
+        td { color:#cbd5e1; }
+
+        tbody tr:hover { background:#142237; }
+
+        .rate { font-weight:700; }
+
+        .loading {
+            color:var(--muted);
+            text-align:center;
+            padding:25px;
+        }
+
+        .error {
+            color:var(--red);
+            background:#2b1720;
+            border:1px solid #713040;
+            padding:14px;
+            border-radius:8px;
+            margin-bottom:20px;
+            font-size:12px;
+        }
+
+        .footer {
+            border-top:1px solid var(--border);
+            padding:20px 0;
+            margin-top:35px;
+            color:var(--muted);
+            font-size:11px;
+            display:flex;
+            justify-content:space-between;
+            gap:10px;
+            flex-wrap:wrap;
+        }
+
+        @media(max-width:1100px) {
+            .sidebar { width:205px; }
+            .main { padding:22px; }
+            .cards { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        }
+
+        @media(max-width:750px) {
+            .sidebar { display:none; }
+            .main { padding:18px; }
+            .charts { grid-template-columns:1fr; }
+        }
+
+        @media(max-width:450px) {
+            .cards { grid-template-columns:1fr; }
+            .page-title { font-size:22px; }
+            .chart-container { height:250px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="brand">✈ FLYBIT</div>
+        <div class="brand-subtitle">FLIGHT INTELLIGENCE</div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <a href="/" class="nav-link">▦ Dashboard</a>
+        <a href="/#airportMap" class="nav-link">◎ Airport Intelligence</a>
+        <a href="/#routeIntelligence" class="nav-link">⇄ Route Intelligence</a>
+        <a href="/#flightExplorer" class="nav-link">✈ Flight Explorer</a>
+        <a href="/analytics" class="nav-link active">▥ Advanced Analytics</a>
+
+        <div class="nav-label">INTELLIGENCE</div>
+        <a href="/#aiAssistant" class="nav-link">✧ AI Assistant</a>
+
+        <div class="sidebar-footer">
+            FLYBIT Analytics Engine<br>
+            Phase 8 · Advanced Intelligence<br>
+            Dataset: Simulated flights
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <div class="page-title">Advanced Analytics</div>
+                <div class="page-subtitle">
+                    Flight performance, airport intelligence and route disruption insights
+                </div>
+            </div>
+
+            <div class="top-actions">
+                <span class="simulation-tag">SIMULATED DATA</span>
+                <a href="/" class="back-link">← Main Dashboard</a>
+            </div>
+        </header>
+
+        <div id="errorContainer"></div>
+
+        <!-- AIRLINE KPI -->
+
+        <section class="section">
+            <div class="section-heading">
+                <h2>Airline Performance Overview</h2>
+                <span class="section-description">Airline-wide statistics</span>
+            </div>
+
+            <div class="cards">
+                <div class="card">
+                    <div class="card-label">Airlines Analysed</div>
+                    <div class="card-value blue" id="airlineCount">--</div>
+                    <div class="card-note">Airlines in dataset</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">Best On-Time Rate</div>
+                    <div class="card-value green" id="bestOnTime">--</div>
+                    <div class="card-note">Highest airline on-time percentage</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">Total Delayed Flights</div>
+                    <div class="card-value orange" id="totalDelayed">--</div>
+                    <div class="card-note">Across all airlines</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">Total Cancelled Flights</div>
+                    <div class="card-value red" id="totalCancelled">--</div>
+                    <div class="card-note">Across all airlines</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AIRLINE CHARTS -->
+
+        <section class="section">
+            <div class="section-heading">
+                <h2>Airline Intelligence</h2>
+                <span class="section-description">Comparative performance</span>
+            </div>
+
+            <div class="charts">
+                <div class="panel">
+                    <h3>Airline On-Time Performance</h3>
+                    <div class="panel-subtitle">Percentage of flights on schedule</div>
+                    <div class="chart-container">
+                        <canvas id="airlineChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Airline Average Delay</h3>
+                    <div class="panel-subtitle">Average recorded delay in minutes</div>
+                    <div class="chart-container">
+                        <canvas id="airlineDelayChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AIRPORT KPI -->
+
+        <section class="section">
+            <div class="section-heading">
+                <h2>Airport Disruption Intelligence</h2>
+                <span class="section-description">Departure airport performance</span>
+            </div>
+
+            <div class="cards">
+                <div class="card">
+                    <div class="card-label">Airports Analysed</div>
+                    <div class="card-value blue" id="airportCount">--</div>
+                    <div class="card-note">Unique departure airports</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">Highest Disruption Rate</div>
+                    <div class="card-value red" id="highestAirportRate">--</div>
+                    <div class="card-note" id="highestAirportName">Airport ranking</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">Total Departures</div>
+                    <div class="card-value purple" id="totalDepartures">--</div>
+                    <div class="card-note">Across analysed airports</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">Average Airport Delay</div>
+                    <div class="card-value orange" id="averageAirportDelay">--</div>
+                    <div class="card-note">Minutes across airports</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AIRPORT CHARTS -->
+
+        <section class="section">
+            <div class="charts">
+                <div class="panel">
+                    <h3>Airport Disruption Rates</h3>
+                    <div class="panel-subtitle">Percentage of disrupted departures</div>
+                    <div class="chart-container">
+                        <canvas id="airportChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Airport Average Delay</h3>
+                    <div class="panel-subtitle">Average delay in minutes</div>
+                    <div class="chart-container">
+                        <canvas id="airportDelayChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ROUTE INTELLIGENCE -->
+
+        <section class="section" id="routeIntelligence">
+            <div class="section-heading">
+                <h2>Route Intelligence</h2>
+                <span class="section-description">Origin-to-destination performance analysis</span>
+            </div>
+
+            <div class="cards">
+                <div class="card">
+                    <div class="card-label">Routes Analysed</div>
+                    <div class="card-value blue" id="routeCount">--</div>
+                    <div class="card-note">Unique airport pairs</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">Busiest Route</div>
+                    <div class="card-value purple" id="busiestRoute">--</div>
+                    <div class="card-note" id="busiestRouteFlights">Flight count loading...</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">Highest Disruption Rate</div>
+                    <div class="card-value red" id="highestRouteRate">--</div>
+                    <div class="card-note" id="highestRouteName">Route ranking</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">Most Disrupted Flights</div>
+                    <div class="card-value orange" id="highestRouteDisruptions">--</div>
+                    <div class="card-note" id="highestDisruptionRoute">Route ranking</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="charts">
+                <div class="panel">
+                    <h3>Top 10 Most Disrupted Routes</h3>
+                    <div class="panel-subtitle">Ranked by disruption percentage</div>
+                    <div class="chart-container">
+                        <canvas id="disruptedRoutesChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Top 10 Busiest Routes</h3>
+                    <div class="panel-subtitle">Ranked by total flight volume</div>
+                    <div class="chart-container">
+                        <canvas id="busiestRoutesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DISRUPTED ROUTES TABLE -->
+
+        <section class="section">
+            <div class="section-heading">
+                <h2>Most Disrupted Routes</h2>
+                <span class="section-description">Top 10 routes by disruption rate</span>
+            </div>
+
+            <div class="panel">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Route</th>
+                                <th>Total Flights</th>
+                                <th>Disruption Rate</th>
+                                <th>Disrupted Flights</th>
+                                <th>Average Delay</th>
+                            </tr>
+                        </thead>
+                        <tbody id="disruptedRouteTable">
+                            <tr><td colspan="6" class="loading">Loading routes...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- BUSIEST ROUTES TABLE -->
+
+        <section class="section">
+            <div class="section-heading">
+                <h2>Busiest Routes</h2>
+                <span class="section-description">Top 10 routes by flight volume</span>
+            </div>
+
+            <div class="panel">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Route</th>
+                                <th>Total Flights</th>
+                                <th>Disruption Rate</th>
+                                <th>Delayed Flights</th>
+                                <th>Cancelled Flights</th>
+                            </tr>
+                        </thead>
+                        <tbody id="busiestRouteTable">
+                            <tr><td colspan="6" class="loading">Loading routes...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TIME TRENDS -->
+
+        <section class="section">
+            <div class="section-heading">
+                <h2>Disruption Trends</h2>
+                <span class="section-description">Monthly and weekly patterns</span>
+            </div>
+
+            <div class="charts">
+                <div class="panel">
+                    <h3>Monthly Disruption Trend</h3>
+                    <div class="panel-subtitle">Delayed and cancelled flights by month</div>
+                    <div class="chart-container">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Weekly Disruption Trend</h3>
+                    <div class="panel-subtitle">Disruption percentage by day of week</div>
+                    <div class="chart-container">
+                        <canvas id="dailyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WEATHER INTELLIGENCE -->
+
+        <section class="section">
+            <div class="section-heading">
+                <h2>Weather Intelligence</h2>
+                <span class="section-description">Weather-related reasons in simulated records</span>
+            </div>
+
+            <div class="cards">
+                <div class="card">
+                    <div class="card-label">Weather Disruptions</div>
+                    <div class="card-value blue" id="weatherDisruptions">--</div>
+                    <div class="card-note">Weather-tagged disruption records</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">Affected Airlines</div>
+                    <div class="card-value purple" id="weatherAirlines">--</div>
+                    <div class="card-note">Airlines with weather-related records</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">Affected Airports</div>
+                    <div class="card-value orange" id="weatherAirports">--</div>
+                    <div class="card-note">Airports with weather-related records</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label">Average Weather Delay</div>
+                    <div class="card-value red" id="weatherDelay">--</div>
+                    <div class="card-note">Average delay in minutes</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="charts">
+                <div class="panel">
+                    <h3>Weather Disruptions by Airport</h3>
+                    <div class="panel-subtitle">Weather-related records by airport</div>
+                    <div class="chart-container">
+                        <canvas id="weatherAirportChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Monthly Weather Disruptions</h3>
+                    <div class="panel-subtitle">Monthly weather-related disruption counts</div>
+                    <div class="chart-container">
+                        <canvas id="weatherMonthlyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AIRLINE TABLE -->
+
+        <section class="section">
+            <div class="section-heading">
+                <h2>Airline Performance Rankings</h2>
+                <span class="section-description">All analysed airlines</span>
+            </div>
+
+            <div class="panel">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Airline</th>
+                                <th>Total Flights</th>
+                                <th>On-Time Rate</th>
+                                <th>Delay Rate</th>
+                                <th>Cancelled</th>
+                                <th>Average Delay</th>
+                            </tr>
+                        </thead>
+                        <tbody id="airlineTable">
+                            <tr><td colspan="6" class="loading">Loading airline data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- AIRPORT TABLE -->
+
+        <section class="section">
+            <div class="section-heading">
+                <h2>Airport Performance Rankings</h2>
+                <span class="section-description">All departure airports</span>
+            </div>
+
+            <div class="panel">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Airport</th>
+                                <th>Total Departures</th>
+                                <th>Disruption Rate</th>
+                                <th>Delayed</th>
+                                <th>Cancelled</th>
+                                <th>Average Delay</th>
+                            </tr>
+                        </thead>
+                        <tbody id="airportTable">
+                            <tr><td colspan="6" class="loading">Loading airport data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <span>FLYBIT · Flight Disruption Intelligence Platform</span>
+            <span>Simulated flight data · Not live flight information</span>
+        </footer>
+
+    </main>
+</div>
+
+<script>
+"use strict";
+
+const charts = {};
+const numberFormat = new Intl.NumberFormat("en-IN");
+
+async function fetchAPI(url) {
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error(`API request failed: ${url} (${response.status})`);
+    }
+
+    return response.json();
+}
+
+function formatNumber(value) {
+    return numberFormat.format(Number(value) || 0);
+}
+
+function formatPercent(value) {
+    return `${Number(value || 0).toFixed(2)}%`;
+}
+
+function formatMinutes(value) {
+    return `${Number(value || 0).toFixed(2)} min`;
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+function showError(error) {
+    console.error("FLYBIT Analytics Error:", error);
+
+    const container = document.getElementById("errorContainer");
+    const message = document.createElement("div");
+
+    message.className = "error";
+    message.textContent = "Analytics loading error: " + error.message;
+
+    container.appendChild(message);
+}
+
+function createChart(id, type, labels, datasets, extraOptions = {}) {
+    const canvas = document.getElementById(id);
+
+    if (!canvas) return;
+
+    if (charts[id]) charts[id].destroy();
+
+    const isPie = type === "doughnut" || type === "pie";
+
+    charts[id] = new Chart(canvas, {
+        type,
+        data: { labels, datasets },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+
+            plugins: {
+                legend: {
+                    display: true,
+                    position: "bottom",
+                    labels: {
+                        color: "#a8b7ca",
+                        usePointStyle: true,
+                        padding: 18,
+                        font: { size: 10 }
+                    }
+                },
+
+                tooltip: {
+                    backgroundColor: "#142237",
+                    titleColor: "#ffffff",
+                    bodyColor: "#cbd5e1",
+                    borderColor: "#345273",
+                    borderWidth: 1,
+                    padding: 12
+                }
+            },
+
+            scales: isPie ? {} : {
+                x: {
+                    ticks: {
+                        color: "#94a3b8",
+                        font: { size: 10 }
+                    },
+                    grid: { display: false }
+                },
+
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: "#94a3b8",
+                        font: { size: 10 }
+                    },
+                    grid: {
+                        color: "rgba(130,146,169,0.12)"
+                    }
+                }
+            },
+
+            ...extraOptions
+        }
+    });
+}
+
+
+// ==========================================
+// AIRLINE ANALYTICS
+// ==========================================
+
+async function loadAirlineAnalytics() {
+    const data = await fetchAPI("/api/advanced/airlines");
+
+    if (!Array.isArray(data) || !data.length) {
+        throw new Error("No airline analytics data available.");
+    }
+
+    document.getElementById("airlineCount").textContent = data.length;
+
+    document.getElementById("bestOnTime").textContent =
+        formatPercent(Math.max(...data.map(a => Number(a.on_time_rate) || 0)));
+
+    document.getElementById("totalDelayed").textContent =
+        formatNumber(data.reduce((sum, a) => sum + Number(a.delayed_flights || 0), 0));
+
+    document.getElementById("totalCancelled").textContent =
+        formatNumber(data.reduce((sum, a) => sum + Number(a.cancelled_flights || 0), 0));
+
+    const sorted = [...data].sort(
+        (a, b) => Number(b.on_time_rate) - Number(a.on_time_rate)
+    );
+
+    createChart("airlineChart", "bar",
+        sorted.map(a => a.airline),
+        [{
+            label: "On-Time Rate (%)",
+            data: sorted.map(a => Number(a.on_time_rate)),
+            backgroundColor: "#4b9cff",
+            borderRadius: 5
+        }]
+    );
+
+    createChart("airlineDelayChart", "bar",
+        data.map(a => a.airline),
+        [{
+            label: "Average Delay (minutes)",
+            data: data.map(a => Number(a.average_delay_minutes)),
+            backgroundColor: "#f5ad57",
+            borderRadius: 5
+        }]
+    );
+
+    document.getElementById("airlineTable").innerHTML =
+        sorted.map(a => `
+            <tr>
+                <td><strong>${escapeHTML(a.airline)}</strong></td>
+                <td>${formatNumber(a.total_flights)}</td>
+                <td class="rate green">${formatPercent(a.on_time_rate)}</td>
+                <td class="rate orange">${formatPercent(a.delay_rate)}</td>
+                <td class="rate red">${formatNumber(a.cancelled_flights)}</td>
+                <td>${formatMinutes(a.average_delay_minutes)}</td>
+            </tr>
+        `).join("");
+}
+
+
+// ==========================================
+// AIRPORT ANALYTICS
+// ==========================================
+
+async function loadAirportAnalytics() {
+    const data = await fetchAPI("/api/advanced/airports");
+
+    if (!Array.isArray(data) || !data.length) {
+        throw new Error("No airport analytics data available.");
+    }
+
+    const sorted = [...data].sort(
+        (a, b) => Number(b.disruption_rate) - Number(a.disruption_rate)
+    );
+
+    const worst = sorted[0];
+
+    document.getElementById("airportCount").textContent = data.length;
+
+    document.getElementById("highestAirportRate").textContent =
+        formatPercent(worst.disruption_rate);
+
+    document.getElementById("highestAirportName").textContent =
+        `Highest: ${worst.airport}`;
+
+    document.getElementById("totalDepartures").textContent =
+        formatNumber(data.reduce((sum, a) => sum + Number(a.total_departures || 0), 0));
+
+    const averageDelay = data.reduce(
+        (sum, a) => sum + Number(a.average_delay_minutes || 0), 0
+    ) / data.length;
+
+    document.getElementById("averageAirportDelay").textContent =
+        formatMinutes(averageDelay);
+
+    createChart("airportChart", "bar",
+        sorted.map(a => a.airport),
+        [{
+            label: "Disruption Rate (%)",
+            data: sorted.map(a => Number(a.disruption_rate)),
+            backgroundColor: "#fb7185",
+            borderRadius: 5
+        }]
+    );
+
+    createChart("airportDelayChart", "bar",
+        data.map(a => a.airport),
+        [{
+            label: "Average Delay (minutes)",
+            data: data.map(a => Number(a.average_delay_minutes)),
+            backgroundColor: "#a78bfa",
+            borderRadius: 5
+        }]
+    );
+
+    document.getElementById("airportTable").innerHTML =
+        sorted.map(a => `
+            <tr>
+                <td><strong>${escapeHTML(a.airport)}</strong></td>
+                <td>${formatNumber(a.total_departures)}</td>
+                <td class="rate red">${formatPercent(a.disruption_rate)}</td>
+                <td>${formatNumber(a.delayed_flights)}</td>
+                <td>${formatNumber(a.cancelled_flights)}</td>
+                <td>${formatMinutes(a.average_delay_minutes)}</td>
+            </tr>
+        `).join("");
+}
+
+
+// ==========================================
+// ROUTE INTELLIGENCE
+// ==========================================
+
+async function loadRouteAnalytics() {
+    const results = await Promise.allSettled([
+        fetchAPI("/api/advanced/routes"),
+        fetchAPI("/api/advanced/disrupted-routes?limit=10")
+    ]);
+
+    const allRoutes = results[0].status === "fulfilled"
+        ? results[0].value : [];
+
+    const disruptedRoutes = results[1].status === "fulfilled"
+        ? results[1].value : [];
+
+    if (!Array.isArray(allRoutes) || !allRoutes.length) {
+        throw new Error("Unable to load all route analytics. Check /api/advanced/routes.");
+    }
+
+    if (!Array.isArray(disruptedRoutes)) {
+        throw new Error("Invalid disrupted route data.");
+    }
+
+    const routeName = r =>
+        r.route || `${r.departure_airport} → ${r.arrival_airport}`;
+
+    const busiest = [...allRoutes].sort(
+        (a, b) => Number(b.total_flights) - Number(a.total_flights)
+    );
+
+    const disrupted = [...allRoutes].sort(
+        (a, b) => Number(b.disruption_rate) - Number(a.disruption_rate)
+    );
+
+    const mostDisrupted = [...allRoutes].sort(
+        (a, b) => Number(b.total_disruptions) - Number(a.total_disruptions)
+    );
+
+    const topBusiest = busiest.slice(0, 10);
+
+    const topDisrupted = disruptedRoutes.length
+        ? disruptedRoutes
+        : disrupted.slice(0, 10);
+
+    document.getElementById("routeCount").textContent =
+        formatNumber(allRoutes.length);
+
+    document.getElementById("busiestRoute").textContent =
+        routeName(busiest[0]);
+
+    document.getElementById("busiestRouteFlights").textContent =
+        `${formatNumber(busiest[0].total_flights)} total flights`;
+
+    document.getElementById("highestRouteRate").textContent =
+        formatPercent(disrupted[0].disruption_rate);
+
+    document.getElementById("highestRouteName").textContent =
+        routeName(disrupted[0]);
+
+    document.getElementById("highestRouteDisruptions").textContent =
+        formatNumber(mostDisrupted[0].total_disruptions);
+
+    document.getElementById("highestDisruptionRoute").textContent =
+        routeName(mostDisrupted[0]);
+
+    createChart("disruptedRoutesChart", "bar",
+        topDisrupted.map(routeName),
+        [{
+            label: "Disruption Rate (%)",
+            data: topDisrupted.map(r => Number(r.disruption_rate)),
+            backgroundColor: "#fb7185",
+            borderRadius: 5
+        }]
+    );
+
+    createChart("busiestRoutesChart", "bar",
+        topBusiest.map(routeName),
+        [{
+            label: "Total Flights",
+            data: topBusiest.map(r => Number(r.total_flights)),
+            backgroundColor: "#4b9cff",
+            borderRadius: 5
+        }]
+    );
+
+    document.getElementById("disruptedRouteTable").innerHTML =
+        topDisrupted.map((r, index) => `
+            <tr>
+                <td>${index + 1}</td>
+                <td><strong>${escapeHTML(routeName(r))}</strong></td>
+                <td>${formatNumber(r.total_flights)}</td>
+                <td class="rate red">${formatPercent(r.disruption_rate)}</td>
+                <td>${formatNumber(r.total_disruptions)}</td>
+                <td>${formatMinutes(r.average_delay_minutes)}</td>
+            </tr>
+        `).join("") || `
+            <tr><td colspan="6">No disrupted routes found.</td></tr>
+        `;
+
+    document.getElementById("busiestRouteTable").innerHTML =
+        topBusiest.map((r, index) => `
+            <tr>
+                <td>${index + 1}</td>
+                <td><strong>${escapeHTML(routeName(r))}</strong></td>
+                <td>${formatNumber(r.total_flights)}</td>
+                <td class="rate orange">${formatPercent(r.disruption_rate)}</td>
+                <td>${formatNumber(r.delayed_flights)}</td>
+                <td>${formatNumber(r.cancelled_flights)}</td>
+            </tr>
+        `).join("") || `
+            <tr><td colspan="6">No route records found.</td></tr>
+        `;
+
+    console.log(
+        "FLYBIT Route Intelligence loaded:",
+        allRoutes.length,
+        "routes"
+    );
+}
+
+
+// ==========================================
+// TIME TREND ANALYTICS
+// ==========================================
+
+async function loadTrendAnalytics() {
+    const monthly = await fetchAPI("/api/advanced/monthly-trends");
+
+    createChart("monthlyChart", "line",
+        monthly.map(m => {
+            const date = new Date(m.month);
+
+            return isNaN(date.getTime())
+                ? m.month
+                : date.toLocaleString("en-US", { month: "short" });
+        }),
+        [
+            {
+                label: "Delayed Flights",
+                data: monthly.map(m => Number(m.delayed_flights)),
+                borderColor: "#f5ad57",
+                backgroundColor: "rgba(245,173,87,0.12)",
+                fill: true,
+                tension: 0.35
+            },
+            {
+                label: "Cancelled Flights",
+                data: monthly.map(m => Number(m.cancelled_flights)),
+                borderColor: "#fb7185",
+                backgroundColor: "rgba(251,113,133,0.10)",
+                fill: true,
+                tension: 0.35
+            }
+        ]
+    );
+
+    const daily = await fetchAPI("/api/advanced/daily-disruptions");
+
+    createChart("dailyChart", "bar",
+        daily.map(d => d.day_name),
+        [{
+            label: "Disruption Rate (%)",
+            data: daily.map(d => Number(d.disruption_rate)),
+            backgroundColor: "#43d6a0",
+            borderRadius: 5
+        }]
+    );
+}
+
+
+// ==========================================
+// WEATHER INTELLIGENCE
+// ==========================================
+
+async function loadWeatherAnalytics() {
+    const summary = await fetchAPI("/api/weather/summary");
+
+    document.getElementById("weatherDisruptions").textContent =
+        formatNumber(summary.weather_disruptions);
+
+    document.getElementById("weatherAirlines").textContent =
+        formatNumber(summary.affected_airlines);
+
+    document.getElementById("weatherAirports").textContent =
+        formatNumber(summary.affected_airports);
+
+    document.getElementById("weatherDelay").textContent =
+        formatMinutes(summary.average_delay_minutes);
+
+    const airports = await fetchAPI("/api/weather/airports");
+
+    createChart("weatherAirportChart", "bar",
+        airports.map(a => a.airport),
+        [{
+            label: "Weather-Related Disruptions",
+            data: airports.map(a => Number(a.weather_disruptions)),
+            backgroundColor: "#4b9cff",
+            borderRadius: 5
+        }]
+    );
+
+    const monthly = await fetchAPI("/api/weather/monthly-trends");
+
+    createChart("weatherMonthlyChart", "line",
+        monthly.map(m => m.month),
+        [{
+            label: "Weather-Related Disruptions",
+            data: monthly.map(m => Number(m.weather_disruptions)),
+            borderColor: "#a78bfa",
+            backgroundColor: "rgba(167,139,250,0.15)",
+            fill: true,
+            tension: 0.35
+        }]
+    );
+}
+
+
+// ==========================================
+// INITIALIZE ALL ANALYTICS
+// ==========================================
+
+async function initializeAnalytics() {
+    const tasks = [
+        loadAirlineAnalytics(),
+        loadAirportAnalytics(),
+        loadRouteAnalytics(),
+        loadTrendAnalytics(),
+        loadWeatherAnalytics()
+    ];
+
+    const results = await Promise.allSettled(tasks);
+
+    results.forEach(result => {
+        if (result.status === "rejected") {
+            showError(result.reason);
+        }
+    });
+
+    if (results.every(result => result.status === "fulfilled")) {
+        console.log("FLYBIT Advanced Analytics loaded successfully!");
+    }
+}
+
+initializeAnalytics();
+
+</script>
+
+</body>
+</html>

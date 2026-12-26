@@ -1,0 +1,1693 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLYBIT | FLYBIT AI Assistant</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"DM Sans",sans-serif;background:#080f1c;color:#e9f0fa}
+.app-shell{display:flex;min-height:100vh}
+.sidebar{width:245px;min-width:245px;background:#0b1423;border-right:1px solid #1c2b40;padding:25px 17px;display:flex;flex-direction:column;position:fixed;top:0;bottom:0;left:0;z-index:20}
+.brand{font-family:"Space Grotesk",sans-serif;font-size:25px;font-weight:700;letter-spacing:1px;padding:0 12px;margin-bottom:8px}
+.brand span{color:#4b9cff}
+.brand-subtitle{color:#8292a9;font-size:10px;letter-spacing:2px;padding-left:13px;margin-bottom:40px}
+.nav-label{color:#71829a;font-size:10px;font-weight:700;letter-spacing:1.5px;padding:0 13px;margin:22px 0 10px}
+.nav-link{display:flex;align-items:center;gap:12px;padding:12px 13px;margin-bottom:5px;border-radius:8px;color:#94a3b8;text-decoration:none;font-size:13px;transition:.2s}
+.nav-link:hover,.nav-link.active{background:#14263e;color:#fff}
+.nav-link.active{border-left:3px solid #4b9cff}
+.nav-icon{width:19px;text-align:center}
+.sidebar-bottom{margin-top:auto}
+.system-status{background:#101c2d;border:1px solid #1c2b40;padding:13px;border-radius:9px;margin-bottom:17px;font-size:11px;color:#94a3b8}
+.status-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#43d6a0;margin-right:7px}
+.main-content{margin-left:245px;width:calc(100% - 245px);padding:27px 34px;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:35px}
+.breadcrumb{font-size:12px;color:#8292a9}
+.demo-pill{padding:7px 12px;background:rgba(75,156,255,.1);color:#6eafff;border:1px solid rgba(75,156,255,.25);border-radius:20px;font-size:10px;letter-spacing:1px;font-weight:700}
+.page-heading{margin-bottom:25px}
+.page-heading h1{font-family:"Space Grotesk",sans-serif;font-size:27px;margin:0 0 8px}
+.page-heading p,.section-heading p{font-size:13px;color:#8292a9;margin:0}
+.section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:38px 0 17px}
+.section-heading h2{font-family:"Space Grotesk",sans-serif;font-size:17px;margin:0}
+.section-heading p{font-size:11px;margin:5px 0 0}
+.metric-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:17px}
+.metric-card{background:#101c2d;border:1px solid #1c2b40;padding:21px;border-radius:12px;transition:.2s;min-width:0}
+.metric-card:hover{transform:translateY(-3px);border-color:#36547a}
+.metric-label{font-size:11px;color:#8292a9;margin-bottom:13px}
+.metric-value{font-family:"Space Grotesk",sans-serif;font-size:27px;font-weight:700;margin-bottom:8px}
+.metric-description{color:#8292a9;font-size:10px}
+.metric-blue{color:#4b9cff}.metric-green{color:#43d6a0}.metric-orange{color:#f5b84b}.metric-red{color:#ff7474}
+.content-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}
+.panel{background:#101c2d;border:1px solid #1c2b40;padding:21px;border-radius:12px;min-width:0}
+.panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:10px}
+.panel-header h3{font-family:"Space Grotesk",sans-serif;font-size:14px;margin:0}
+.panel-tag{color:#8292a9;font-size:10px}
+.chart-container{position:relative;width:100%;height:290px}
+.network-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.network-stat{background:#0d1929;border:1px solid #1c2b40;padding:19px;border-radius:9px}
+.network-stat strong{display:block;font-size:25px;font-family:"Space Grotesk",sans-serif;margin-bottom:5px}
+.network-stat span{font-size:11px;color:#8292a9}
+
+/* FLIGHT TABLES AND FILTERS */
+.table-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.table-controls input,.table-controls select{
+background:#0b1423;color:#e9f0fa;border:1px solid #263850;border-radius:7px;
+padding:11px 13px;font-family:inherit;font-size:12px;outline:none;min-width:0;width:100%
+}
+.table-controls input:focus,.table-controls select:focus,.ai-chat-input input:focus{border-color:#4b9cff}
+.filter-search{grid-column:span 2}
+.filter-label{display:block;color:#8292a9;font-size:10px;margin:0 0 6px}
+.filter-field{min-width:0}
+.filter-actions{display:flex;align-items:end;gap:9px;flex-wrap:wrap}
+.filter-button{background:#1c3e68;color:white;border:1px solid #315d91;padding:11px 15px;border-radius:7px;cursor:pointer;font-family:inherit;font-size:11px}
+.filter-button:hover{background:#28578e}
+.filter-button.secondary{background:#17283e;border-color:#263850;color:#cbd5e1}
+.export-btn{background:rgba(67,214,160,.12);color:#43d6a0;border:1px solid rgba(67,214,160,.4);padding:10px 15px;border-radius:7px;cursor:pointer;font-family:inherit;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.export-btn:hover{background:rgba(67,214,160,.22)}
+.export-btn:disabled{opacity:.5;cursor:not-allowed}
+.table-wrap{overflow-x:auto;width:100%}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:11px}
+th{color:#8292a9;font-size:10px;font-weight:600;text-align:left;padding:14px 12px;border-bottom:1px solid #263850}
+td{color:#cbd5e1;padding:14px 12px;border-bottom:1px solid #1c2b40}
+tbody tr:hover{background:#142238}
+.flight-number{color:#68aaff;font-weight:700}
+.route-arrow{color:#8292a9}
+.status{padding:5px 9px;border-radius:20px;font-size:10px;display:inline-block}
+.status.on-time{background:rgba(67,214,160,.12);color:#43d6a0}
+.status.delayed{background:rgba(245,184,75,.12);color:#f5b84b}
+.status.cancelled{background:rgba(255,116,116,.12);color:#ff7474}
+.table-footer{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-top:17px}
+.table-note{font-size:11px;color:#8292a9}
+.pagination{display:flex;align-items:center;gap:9px}
+.pagination button,.ai-send-button{background:#1c3e68;color:white;border:1px solid #315d91;padding:9px 14px;border-radius:7px;cursor:pointer;font-family:inherit;font-size:11px}
+.pagination button:hover,.ai-send-button:hover{background:#28578e}
+.pagination button:disabled,.ai-send-button:disabled{opacity:.4;cursor:not-allowed}
+.pagination span{color:#94a3b8;font-size:11px}
+.empty-state{text-align:center;color:#8292a9;padding:30px;font-size:12px}
+.flight-details{background:#0d1929;border:1px solid #263850;border-radius:9px;padding:17px;margin-top:15px;display:none}
+.flight-details.visible{display:block}
+.flight-details h4{font-family:"Space Grotesk",sans-serif;margin:0 0 13px}
+.flight-detail-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.flight-detail-item{background:#142238;padding:11px;border-radius:7px;min-width:0}
+.flight-detail-item span{display:block;color:#8292a9;font-size:9px;margin-bottom:6px}
+.flight-detail-item strong{font-size:12px;overflow-wrap:anywhere}
+.flight-row{cursor:pointer}
+
+/* AI ASSISTANT */
+.ai-chat-panel{background:#101c2d;border:1px solid #1c2b40;border-radius:12px;overflow:hidden}
+.ai-chat-header{padding:17px 20px;border-bottom:1px solid #1c2b40;display:flex;justify-content:space-between;align-items:center}
+.ai-chat-header h3{font-size:14px;margin:0}
+.ai-status{font-size:10px;color:#43d6a0}
+.ai-chat-messages{height:300px;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:13px}
+.ai-message{padding:12px 15px;border-radius:10px;max-width:85%;font-size:12px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-message.bot{align-self:flex-start;background:#17283e;color:#dbeafe}
+.ai-message.user{align-self:flex-end;background:#1c4777;color:white}
+.ai-message.error{align-self:flex-start;background:#47232c;color:#ffb4b4}
+.ai-chat-input{display:flex;gap:10px;padding:15px 20px;border-top:1px solid #1c2b40}
+.ai-chat-input input{flex:1;min-width:0;background:#0b1423;border:1px solid #263850;border-radius:7px;padding:12px;color:white;outline:none;font-family:inherit;font-size:12px}
+.ai-disclaimer{padding:0 20px 15px;color:#71829a;font-size:10px}
+.footer{margin-top:45px;padding:20px 0;border-top:1px solid #1c2b40;color:#71829a;font-size:10px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+
+/* AIRPORT MAP */
+.airport-map-panel{background:#101c2d;border:1px solid #1c2b40;border-radius:12px;padding:21px}
+.airport-map-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px}
+#airportMap{width:100%;height:470px;min-height:360px;border:1px solid #263850;border-radius:10px;overflow:hidden;background:#0b1423;z-index:1}
+.leaflet-container{font-family:"DM Sans",sans-serif;background:#0b1423}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#101c2d;color:#e9f0fa}
+.leaflet-popup-content{font-size:12px;line-height:1.7}
+.airport-map-side{display:flex;flex-direction:column;gap:12px}
+.map-legend,.airport-detail-card{background:#0d1929;border:1px solid #1c2b40;border-radius:9px;padding:16px}
+.map-legend h4,.airport-detail-card h4{margin:0 0 13px;font-family:"Space Grotesk",sans-serif;font-size:12px}
+.legend-row{display:flex;align-items:center;gap:9px;color:#94a3b8;font-size:11px;margin:9px 0}
+.legend-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.airport-detail-card{flex:1}
+.airport-detail-code{color:#4b9cff;font-family:"Space Grotesk",sans-serif;font-size:25px;font-weight:700;margin-bottom:4px}
+.airport-detail-hint{color:#8292a9;font-size:11px;line-height:1.6}
+.airport-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.airport-detail-metric{background:#142238;border-radius:7px;padding:10px}
+.airport-detail-metric strong{display:block;color:#e9f0fa;font-family:"Space Grotesk",sans-serif;font-size:17px;margin-bottom:4px}
+.airport-detail-metric span{color:#8292a9;font-size:9px}
+.map-data-note{color:#71829a;font-size:10px;margin-top:12px;line-height:1.6}
+
+/* ROUTE INTELLIGENCE */
+.route-panel{background:#101c2d;border:1px solid #1c2b40;border-radius:12px;padding:21px}
+.route-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:28px}
+.route-summary-card{background:#0d1929;border:1px solid #1c2b40;border-radius:9px;padding:16px;min-width:0}
+.route-summary-card span{display:block;color:#8292a9;font-size:10px;margin-bottom:9px}
+.route-summary-card strong{font-family:"Space Grotesk",sans-serif;font-size:22px;overflow-wrap:anywhere}
+.route-search{width:100%;max-width:340px;background:#0b1423;color:#e9f0fa;border:1px solid #263850;border-radius:7px;padding:11px 13px;font-family:inherit;font-size:12px;outline:none;margin:15px 0}
+.route-search:focus{border-color:#4b9cff}
+.route-rate{display:flex;align-items:center;gap:10px;min-width:170px}
+.route-rate-track{height:7px;background:#25364b;border-radius:20px;overflow:hidden;flex:1;min-width:65px}
+.route-rate-fill{height:100%;border-radius:20px;background:#ff7474}
+.route-rate-value{font-weight:700;color:#ff9999;min-width:48px}
+.route-name{color:#e9f0fa;font-weight:700}
+.route-rank{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;background:#17283e;border:1px solid #2a405d;border-radius:7px;color:#8dbdff;font-size:10px;font-weight:700}
+.route-loading{padding:30px;text-align:center;color:#8292a9;font-size:12px}
+.route-error{padding:20px;color:#ff9999;font-size:12px;text-align:center}
+.route-data-note{color:#71829a;font-size:10px;line-height:1.6;margin-top:20px}
+.route-no-results{padding:25px;text-align:center;color:#8292a9;font-size:12px}
+.route-table-wrap{overflow-x:auto;width:100%;margin-bottom:12px}
+.route-table-wrap table{min-width:750px}
+.route-subheading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 16px}
+.route-subheading h3{font-family:"Space Grotesk",sans-serif;font-size:14px;margin:0}
+.route-divider{height:1px;background:#263850;margin:30px 0}
+
+/* RESPONSIVE */
+@media(max-width:1100px){
+.metric-grid{grid-template-columns:repeat(2,1fr)}
+.main-content{padding:25px 20px}
+.table-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+.flight-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:950px){
+.airport-map-layout{grid-template-columns:1fr}
+.airport-map-side{display:grid;grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+.sidebar{position:relative;width:100%;min-width:0;height:auto;padding:15px;border-right:none;border-bottom:1px solid #1c2b40}
+.app-shell{display:block}
+.brand{font-size:21px}
+.brand-subtitle{margin-bottom:15px}
+.sidebar nav{display:flex;overflow-x:auto;gap:5px}
+.nav-label,.sidebar-bottom{display:none}
+.nav-link{white-space:nowrap;margin:0;padding:9px}
+.main-content{width:100%;margin:0;padding:22px 14px}
+.content-grid{grid-template-columns:1fr}
+.metric-value{font-size:23px}
+.page-heading h1{font-size:23px}
+.topbar{margin-bottom:25px}
+}
+@media(max-width:600px){
+.airport-map-side{grid-template-columns:1fr}
+#airportMap{height:380px}
+.route-summary-grid{grid-template-columns:1fr}
+}
+@media(max-width:430px){
+.metric-grid{grid-template-columns:1fr 1fr;gap:9px}
+.metric-card{padding:14px}
+.metric-value{font-size:20px}
+.table-controls{grid-template-columns:1fr}
+.filter-search{grid-column:span 1}
+.ai-chat-input{padding:12px}
+}
+.table-wrap{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.table-wrap table{min-width:900px}
+.filter-button{min-height:40px}
+.ai-chat-header{gap:12px;flex-wrap:wrap}
+.ai-chat-messages{min-height:220px;max-height:460px;height:360px}
+.ai-message{white-space:normal;max-width:min(88%,760px)}
+.ai-message p{margin:0 0 9px}
+.ai-message p:last-child{margin-bottom:0}
+.ai-message ul,.ai-message ol{margin:7px 0;padding-left:22px}
+.ai-message li{margin:3px 0}
+.ai-message strong{color:#fff}
+.ai-message code{background:#0b1423;padding:2px 5px;border-radius:4px}
+.ai-chat-input textarea{
+flex:1;min-width:0;resize:vertical;min-height:44px;max-height:140px;
+background:#0b1423;border:1px solid #263850;border-radius:7px;
+padding:12px;color:white;outline:none;font-family:inherit;font-size:12px;line-height:1.5
+}
+.ai-chat-input textarea:focus{border-color:#4b9cff}
+.ai-chat-input textarea:disabled{opacity:.6}
+.ai-typing{display:flex;gap:5px;align-items:center}
+.ai-typing span{width:6px;height:6px;border-radius:50%;background:#8dbdff;animation:aiPulse 1s infinite ease-in-out}
+.ai-typing span:nth-child(2){animation-delay:.15s}
+.ai-typing span:nth-child(3){animation-delay:.3s}
+@keyframes aiPulse{0%,80%,100%{opacity:.35;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+@media(max-width:760px){
+.table-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+.filter-search{grid-column:span 2}
+.filter-actions{grid-column:1/-1}
+.filter-actions .filter-button{flex:1}
+.flight-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ai-chat-messages{height:320px;padding:14px}
+.ai-chat-input{padding:12px;align-items:stretch}
+.ai-chat-input .ai-send-button{min-width:68px}
+}
+@media(max-width:430px){
+.table-controls{grid-template-columns:1fr}
+.filter-search{grid-column:span 1}
+.filter-actions{grid-column:1}
+.flight-detail-grid{grid-template-columns:1fr}
+.ai-chat-header{align-items:flex-start}
+.ai-chat-header #aiClearButton{width:100%}
+.ai-chat-input{flex-direction:column}
+.ai-chat-input .ai-send-button{width:100%;min-height:42px}
+.ai-message{max-width:96%}
+}
+</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/user_friendly.css') }}">
+
+<style>
+main.main-content > *:not(.topbar) {
+    display: none !important;
+}
+main.main-content > .section-heading#ai-assistant,
+main.main-content > .section-heading#ai-assistant + section {
+    display: block !important;
+}
+main.main-content > .section-heading#ai-assistant + section {
+    margin-bottom: 30px;
+}
+</style>
+
+</head>
+
+<body>
+<div class="app-shell">
+
+<aside class="sidebar">
+<div class="brand">FLY<span>BIT</span></div>
+<div class="brand-subtitle">FLIGHT INTELLIGENCE</div>
+
+
+<div class="nav-label">WORKSPACE</div>
+<nav>
+    <a href="/" class="nav-link active"><span class="nav-icon">?</span>Overview</a>
+    <a href="/analytics" class="nav-link"><span class="nav-icon">?</span>Analytics & Airlines</a>
+    <a href="/flight-explorer" class="nav-link"><span class="nav-icon">?</span>Flight Explorer</a>
+    <a href="/airports" class="nav-link"><span class="nav-icon">?</span>Airport Intelligence</a>
+    <a href="/routes" class="nav-link"><span class="nav-icon">?</span>Route Explorer</a>
+    <a href="/route-intelligence" class="nav-link"><span class="nav-icon">?</span>Route Intelligence</a>
+    <a href="/alerts" class="nav-link"><span class="nav-icon">?</span>Disruption Alerts</a>
+</nav>
+
+<div class="nav-label">ADVANCED INTELLIGENCE</div>
+<nav>
+    <a href="/risk-dashboard" class="nav-link"><span class="nav-icon">?</span>Risk Intelligence</a>
+    <a href="/early-warning" class="nav-link"><span class="nav-icon">?</span>Early Warning</a>
+    <a href="/historical-intelligence" class="nav-link"><span class="nav-icon">?</span>Historical Intelligence</a>
+    <a href="/predictive-intelligence" class="nav-link"><span class="nav-icon">?</span>Predictive Intelligence</a>
+    <a href="/comparison-intelligence" class="nav-link"><span class="nav-icon">?</span>Comparative Intelligence</a>
+    <a href="/ai-assistant" class="nav-link"><span class="nav-icon">?</span>AI Assistant</a>
+</nav>
+
+<div class="sidebar-bottom">
+<div class="system-status">
+<div><span class="status-dot"></span>System Operational</div>
+<p style="margin:9px 0 0;">Database connected</p>
+</div>
+<div style="font-size:12px;color:#cbd5e1;">FLYBIT Intelligence</div>
+<div style="font-size:10px;color:#71829a;margin-top:4px;">Phase 13 Dashboard</div>
+</div>
+</aside>
+
+<main class="main-content">
+
+<header class="topbar">
+<div class="breadcrumb">Workspace / Overview</div>
+<div class="demo-pill">SIMULATED DATA</div>
+</header>
+
+<section class="page-heading" id="overview">
+<h1>Flight Intelligence Dashboard</h1>
+<p>Monitor flight operations, airline performance, airport activity and disruption patterns.</p>
+</section>
+
+<section class="metric-grid">
+<div class="metric-card">
+<div class="metric-label">TOTAL FLIGHTS</div>
+<div class="metric-value metric-blue">{{ "{:,}".format(summary.total_flights) }}</div>
+<div class="metric-description">Total simulated flight records</div>
+</div>
+<div class="metric-card">
+<div class="metric-label">ON-TIME RATE</div>
+<div class="metric-value metric-green">{{ summary.on_time_rate }}%</div>
+<div class="metric-description">On-time performance</div>
+</div>
+<div class="metric-card">
+<div class="metric-label">DELAYED FLIGHTS</div>
+<div class="metric-value metric-orange">{{ "{:,}".format(summary.delayed_flights) }}</div>
+<div class="metric-description">Flights marked as delayed</div>
+</div>
+<div class="metric-card">
+<div class="metric-label">CANCELLED FLIGHTS</div>
+<div class="metric-value metric-red">{{ "{:,}".format(summary.cancelled_flights) }}</div>
+<div class="metric-description">Flights marked as cancelled</div>
+</div>
+</section>
+
+<div class="section-heading" id="airports">
+<div><h2>Global Network Overview</h2><p>Airline and airport coverage in the dataset</p></div>
+<span class="panel-tag">NETWORK SNAPSHOT</span>
+</div>
+
+<section class="content-grid">
+<div class="panel">
+<div class="panel-header"><h3>Network Coverage</h3><span class="panel-tag">DATASET SUMMARY</span></div>
+<div class="network-stats">
+<div class="network-stat"><strong class="metric-blue">{{ airlines|length }}</strong><span>Airlines</span></div>
+<div class="network-stat"><strong class="metric-green">{{ airports|length }}</strong><span>Departure Airports</span></div>
+</div>
+<p style="color:#8292a9;font-size:11px;margin-top:18px;">Coverage represents airlines and departure airports included in the simulated dataset.</p>
+</div>
+
+<div class="panel">
+<div class="panel-header"><h3>Platform Status</h3><span class="panel-tag">SYSTEM</span></div>
+<div style="padding:12px 0;">
+<p style="font-size:12px;color:#43d6a0;">● Database connected</p>
+<p style="font-size:12px;color:#43d6a0;">● Analytics engine available</p>
+<p style="font-size:12px;color:#43d6a0;">● AI Assistant endpoint available</p>
+<p style="font-size:12px;color:#43d6a0;">● Flight Explorer API available</p>
+<p style="font-size:12px;color:#43d6a0;">● Route Intelligence API available</p>
+<p style="font-size:12px;color:#43d6a0;">● CSV Export API available</p>
+</div>
+<div class="panel-tag">FLYBIT PLATFORM</div>
+</div>
+</section>
+
+<div class="section-heading" id="airport-map-section">
+<div><h2>Airport Intelligence Map</h2><p>Explore disruption performance across all 15 airports</p></div>
+<span class="panel-tag" id="airportMapCount">LOADING AIRPORTS</span>
+</div>
+
+<section class="airport-map-panel">
+<div class="airport-map-layout">
+<div id="airportMap" aria-label="Interactive map showing FLYBIT airports"></div>
+<div class="airport-map-side">
+<div class="map-legend">
+<h4>Disruption Rate</h4>
+<div class="legend-row"><span class="legend-dot" style="background:#ff7474"></span>High · 56% and above</div>
+<div class="legend-row"><span class="legend-dot" style="background:#f5b84b"></span>Moderate · 54% to 55.99%</div>
+<div class="legend-row"><span class="legend-dot" style="background:#43d6a0"></span>Lower · Below 54%</div>
+</div>
+<div class="airport-detail-card" id="airportDetail">
+<h4>Airport Details</h4>
+<div class="airport-detail-hint">Select an airport marker to view its performance statistics.</div>
+</div>
+</div>
+</div>
+<p class="map-data-note">Airport markers use aggregate departure statistics from the FLYBIT simulated dataset. Map positions identify airport locations and do not represent live flight tracking.</p>
+</section>
+
+<div class="section-heading" id="route-intelligence">
+<div><h2>Flight Route Intelligence</h2><p>Analyse the busiest routes and identify high-risk airport connections</p></div>
+<span class="panel-tag" id="routeCount">LOADING ROUTES</span>
+</div>
+
+<section class="route-panel">
+<div class="route-summary-grid">
+<div class="route-summary-card"><span>TOTAL ROUTES ANALYSED</span><strong id="totalRoutes">—</strong></div>
+<div class="route-summary-card"><span>MOST DISRUPTED ROUTE</span><strong id="worstRoute">—</strong></div>
+<div class="route-summary-card"><span>DISRUPTION RATE</span><strong id="worstRate">—</strong></div>
+</div>
+
+<div class="route-subheading"><h3>Most Disrupted Routes</h3><span class="panel-tag">TOP 10</span></div>
+<input type="search" class="route-search" id="routeSearch" placeholder="Search route or airport...">
+
+<div class="route-table-wrap">
+<table>
+<thead><tr><th>RANK</th><th>ROUTE</th><th>DISRUPTION RATE</th><th>TOTAL FLIGHTS</th><th>DELAYED</th><th>CANCELLED</th><th>AVG DELAY</th></tr></thead>
+<tbody id="routeTableBody"><tr><td colspan="7" class="route-loading">Loading route intelligence...</td></tr></tbody>
+</table>
+</div>
+<div id="routeNoResults" class="route-no-results" hidden>No routes match your search.</div>
+<div class="route-divider"></div>
+<div class="route-subheading"><h3>Busiest Routes</h3><span class="panel-tag">TOP 10 BY FLIGHT VOLUME</span></div>
+<div class="route-table-wrap">
+<table>
+<thead><tr><th>RANK</th><th>ROUTE</th><th>TOTAL FLIGHTS</th><th>TOTAL DISRUPTIONS</th><th>DISRUPTION RATE</th><th>AVG DELAY</th></tr></thead>
+<tbody id="busiestRouteTableBody"><tr><td colspan="6" class="route-loading">Loading busiest routes...</td></tr></tbody>
+</table>
+</div>
+<p class="route-data-note">Route statistics are calculated from FLYBIT's simulated flight records. They do not represent live airline operations.</p>
+</section>
+
+<div class="section-heading" id="analytics">
+<div><h2>Operational Analytics</h2><p>Key performance indicators across airlines and airports</p></div>
+<span class="panel-tag">DATA VISUALIZATION</span>
+</div>
+
+<section class="content-grid">
+<div class="panel"><div class="panel-header"><h3>Airline Delays</h3><span class="panel-tag">DELAYED FLIGHTS</span></div><div class="chart-container"><canvas id="airlineChart"></canvas></div></div>
+<div class="panel"><div class="panel-header"><h3>Airport Cancellations</h3><span class="panel-tag">CANCELLED FLIGHTS</span></div><div class="chart-container"><canvas id="airportChart"></canvas></div></div>
+<div class="panel"><div class="panel-header"><h3>Disruption Reasons</h3><span class="panel-tag">DATASET BREAKDOWN</span></div><div class="chart-container"><canvas id="reasonChart"></canvas></div></div>
+<div class="panel"><div class="panel-header"><h3>Flight Status Distribution</h3><span class="panel-tag">FLIGHT RECORDS</span></div><div class="chart-container"><canvas id="statusChart"></canvas></div></div>
+</section>
+
+<div class="section-heading" id="flights">
+<div><h2>Flight Explorer</h2><p>Search, filter, sort and inspect individual simulated flight records.</p></div>
+<span class="panel-tag">20,000 FLIGHT RECORDS</span>
+</div>
+
+<section class="panel">
+<div class="table-controls">
+<div class="filter-field filter-search">
+<label class="filter-label" for="flightSearch">Search flights</label>
+<input type="search" id="flightSearch" placeholder="Flight number, airline or airport...">
+</div>
+
+<div class="filter-field">
+<label class="filter-label" for="statusFilter">Flight status</label>
+<select id="statusFilter">
+<option value="all">All statuses</option>
+<option value="On Time">On Time</option>
+<option value="Delayed">Delayed</option>
+<option value="Cancelled">Cancelled</option>
+</select>
+</div>
+
+<div class="filter-field">
+<label class="filter-label" for="airlineFilter">Airline</label>
+<select id="airlineFilter"><option value="all">All airlines</option></select>
+</div>
+
+<div class="filter-field">
+<label class="filter-label" for="departureAirportFilter">Departure airport</label>
+<select id="departureAirportFilter"><option value="all">All departure airports</option></select>
+</div>
+
+<div class="filter-field">
+<label class="filter-label" for="arrivalAirportFilter">Arrival airport</label>
+<select id="arrivalAirportFilter"><option value="all">All arrival airports</option></select>
+</div>
+
+<div class="filter-field">
+<label class="filter-label" for="dateFrom">Departure date from</label>
+<input type="date" id="dateFrom">
+</div>
+
+<div class="filter-field">
+<label class="filter-label" for="dateTo">Departure date to</label>
+<input type="date" id="dateTo">
+</div>
+
+<div class="filter-field">
+<label class="filter-label" for="sortBy">Sort by</label>
+<select id="sortBy">
+<option value="scheduled_departure" selected>Departure time</option>
+<option value="delay_minutes">Delay duration</option>
+<option value="flight_number">Flight number</option>
+<option value="airline">Airline</option>
+<option value="status">Flight status</option>
+</select>
+</div>
+
+<div class="filter-field">
+<label class="filter-label" for="sortOrder">Sort order</label>
+<select id="sortOrder">
+<option value="desc">Descending</option>
+<option value="asc">Ascending</option>
+</select>
+</div>
+
+<div class="filter-field">
+<label class="filter-label" for="perPage">Records per page</label>
+<select id="perPage">
+<option value="25">25</option>
+<option value="50">50</option>
+<option value="100" selected>100</option>
+<option value="250">250</option>
+<option value="500">500</option>
+</select>
+</div>
+
+<div class="filter-actions">
+<button type="button" class="filter-button" id="applyFilters">Apply filters</button>
+<button type="button" class="filter-button secondary" id="resetFilters">Reset</button>
+</div>
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0;">
+<p class="table-note" id="activeFilterNote">Loading filter options...</p>
+<button type="button" class="export-btn" id="exportCsvBtn">
+<span aria-hidden="true">↓</span>
+Export filtered CSV
+</button>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>FLIGHT</th><th>AIRLINE</th><th>FROM</th><th>TO</th><th>SCHEDULED DEPARTURE</th><th>STATUS</th><th>DELAY</th></tr></thead>
+<tbody id="flightTableBody"><tr><td colspan="7" class="empty-state">Loading flight records...</td></tr></tbody>
+</table>
+</div>
+
+<div id="noResults" class="empty-state" hidden>No matching flights found.</div>
+
+<div class="table-footer">
+<div class="table-note" id="tableNote">Preparing Flight Explorer...</div>
+<div class="pagination">
+<button type="button" id="previousPage" disabled>Previous</button>
+<span id="paginationInfo">Page 1</span>
+<button type="button" id="nextPage" disabled>Next</button>
+</div>
+</div>
+
+<div class="flight-details" id="flightDetails">
+<h4>Flight Details</h4>
+<div class="flight-detail-grid" id="flightDetailGrid"></div>
+</div>
+</section>
+
+<div class="section-heading" id="ai-assistant">
+<div><h2>AI Flight Intelligence Assistant</h2><p>Ask questions about flight operations or general topics.</p></div>
+<span class="panel-tag">GEMINI AI</span>
+</div>
+
+<section class="ai-chat-panel">
+<div class="ai-chat-header">
+<div><h3>✧ FLYBIT Intelligence Assistant</h3><span class="ai-status" id="aiStatus" role="status">AI Assistant ready</span></div>
+<button type="button" class="filter-button secondary" id="aiClearButton">Clear conversation</button>
+</div>
+
+<div class="ai-chat-messages" id="aiMessages" aria-live="polite">
+<div class="ai-message bot">
+Hello! I am the FLYBIT AI Assistant.
+
+Ask me about flight delays, airlines, airports, routes, cancellations, disruption patterns, or general questions. I can use FLYBIT's simulated flight database when answering questions about this project.
+</div>
+</div>
+
+<div class="ai-chat-input">
+<textarea id="aiQuestion" rows="2" maxlength="4000" placeholder="Ask a question... (Enter to send, Shift + Enter for a new line)" aria-label="Ask FLYBIT AI Assistant"></textarea>
+<button class="ai-send-button" id="aiSendButton" type="button">Send</button>
+</div>
+
+<div class="ai-disclaimer">Flight statistics come from simulated data, not live airline feeds. General AI answers may occasionally be inaccurate. Do not enter private or sensitive information.</div>
+</section>
+
+<footer class="footer">
+<span>FLYBIT · Flight Disruption Intelligence Platform</span>
+<span>Academic project · Simulated data</span>
+</footer>
+
+</main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+/* =========================================================
+   SHARED UTILITIES
+========================================================= */
+
+function formatNumber(value) {
+    return Number(value || 0).toLocaleString("en-IN");
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+/* =========================================================
+   FLYBIT DASHBOARD CHARTS
+========================================================= */
+
+Chart.defaults.color = "#8292a9";
+Chart.defaults.font.family = "DM Sans";
+Chart.defaults.borderColor = "#263850";
+
+const chartColors = {
+    blue: "#4b9cff",
+    green: "#43d6a0",
+    orange: "#f5b84b",
+    red: "#ff7474",
+    purple: "#a78bfa",
+    cyan: "#38bdf8"
+};
+
+async function loadDashboardCharts() {
+
+    const dashboardData = {
+        airlines: {{ airlines | tojson }},
+        airports: {{ airports | tojson }},
+        reasons: {{ reasons | tojson }},
+        summary: {{ summary | tojson }}
+    };
+
+    try {
+        createDashboardCharts(dashboardData);
+    } catch (error) {
+        console.error("Dashboard chart error:", error);
+    }
+}
+
+function createDashboardCharts(data) {
+
+    const airlineData = data.airlines || [];
+    const airportData = data.airports || [];
+    const reasonData = data.reasons || [];
+    const summary = data.summary || data;
+
+    const airlineCanvas = document.getElementById("airlineChart");
+
+    if (airlineCanvas) {
+        new Chart(airlineCanvas, {
+            type: "bar",
+            data: {
+                labels: airlineData.map(item => item.airline),
+                datasets: [{
+                    label: "Delayed Flights",
+                    data: airlineData.map(item => item.delayed),
+                    backgroundColor: chartColors.blue,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { ticks: { maxRotation: 45, minRotation: 20 }, grid: { display: false } },
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    }
+
+    const airportCanvas = document.getElementById("airportChart");
+
+    if (airportCanvas) {
+        new Chart(airportCanvas, {
+            type: "bar",
+            data: {
+                labels: airportData.map(item => item.airport),
+                datasets: [{
+                    label: "Cancelled Flights",
+                    data: airportData.map(item => item.cancelled),
+                    backgroundColor: chartColors.orange,
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    }
+
+    const reasonCanvas = document.getElementById("reasonChart");
+
+    if (reasonCanvas) {
+        new Chart(reasonCanvas, {
+            type: "doughnut",
+            data: {
+                labels: reasonData.map(item => item.reason),
+                datasets: [{
+                    data: reasonData.map(item => item.total),
+                    backgroundColor: [
+                        chartColors.blue,
+                        chartColors.green,
+                        chartColors.orange,
+                        chartColors.red,
+                        chartColors.purple,
+                        chartColors.cyan
+                    ],
+                    borderWidth: 2,
+                    borderColor: "#101c2d"
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: "bottom" } }
+            }
+        });
+    }
+
+    const statusCanvas = document.getElementById("statusChart");
+
+    if (statusCanvas) {
+        new Chart(statusCanvas, {
+            type: "doughnut",
+            data: {
+                labels: ["On Time", "Delayed", "Cancelled"],
+                datasets: [{
+                    data: [
+                        summary.on_time_flights || 0,
+                        summary.delayed_flights || 0,
+                        summary.cancelled_flights || 0
+                    ],
+                    backgroundColor: [
+                        chartColors.green,
+                        chartColors.orange,
+                        chartColors.red
+                    ],
+                    borderWidth: 2,
+                    borderColor: "#101c2d"
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: "bottom" } }
+            }
+        });
+    }
+}
+
+/* =========================================================
+   AIRPORT INTELLIGENCE MAP
+========================================================= */
+
+const airportCoordinates = {
+    CDG: [49.0097, 2.5479],
+    HND: [35.5494, 139.7798],
+    SIN: [1.3644, 103.9915],
+    DEL: [28.5562, 77.1000],
+    JFK: [40.6413, -73.7781],
+    MAA: [12.9941, 80.1709],
+    HYD: [17.2403, 78.4294],
+    CCU: [22.6547, 88.4467],
+    SYD: [-33.9399, 151.1753],
+    LHR: [51.4700, -0.4543],
+    BLR: [13.1986, 77.7066],
+    DXB: [25.2532, 55.3657],
+    FRA: [50.0379, 8.5622],
+    DOH: [25.2731, 51.6081],
+    BOM: [19.0896, 72.8656]
+};
+
+let airportMap = null;
+
+function getAirportColor(rate) {
+    if (rate >= 56) return "#ff7474";
+    if (rate >= 54) return "#f5b84b";
+    return "#43d6a0";
+}
+
+function showAirportDetails(airport) {
+
+    const container = document.getElementById("airportDetail");
+
+    if (!container) return;
+
+    container.innerHTML = `
+        <h4>Airport Details</h4>
+        <div class="airport-detail-code">${escapeHTML(airport.airport)}</div>
+        <div class="airport-detail-hint">Airport performance statistics</div>
+        <div class="airport-detail-grid">
+            <div class="airport-detail-metric"><strong>${formatNumber(airport.total_departures)}</strong><span>Total departures</span></div>
+            <div class="airport-detail-metric"><strong>${Number(airport.disruption_rate).toFixed(2)}%</strong><span>Disruption rate</span></div>
+            <div class="airport-detail-metric"><strong>${formatNumber(airport.delayed_flights)}</strong><span>Delayed flights</span></div>
+            <div class="airport-detail-metric"><strong>${formatNumber(airport.cancelled_flights)}</strong><span>Cancelled flights</span></div>
+            <div class="airport-detail-metric"><strong>${Number(airport.average_delay_minutes).toFixed(1)} min</strong><span>Average delay</span></div>
+            <div class="airport-detail-metric"><strong>${formatNumber(airport.on_time_flights)}</strong><span>On-time flights</span></div>
+        </div>
+    `;
+}
+
+async function loadAirportMap() {
+
+    const mapElement = document.getElementById("airportMap");
+
+    if (!mapElement || typeof L === "undefined") return;
+
+    if (!airportMap) {
+        airportMap = L.map("airportMap").setView([25, 15], 2);
+
+        L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            { attribution: "&copy; OpenStreetMap contributors", maxZoom: 18 }
+        ).addTo(airportMap);
+    }
+
+    try {
+
+        const response = await fetch("/api/advanced/airports");
+
+        if (!response.ok) throw new Error("Airport API failed");
+
+        const airports = await response.json();
+
+        document.getElementById("airportMapCount").textContent =
+            `${airports.length} AIRPORTS`;
+
+        airports.forEach(airport => {
+
+            const coordinates = airportCoordinates[airport.airport];
+
+            if (!coordinates) return;
+
+            const color = getAirportColor(Number(airport.disruption_rate));
+
+            const marker = L.circleMarker(coordinates, {
+                radius: 8,
+                color,
+                fillColor: color,
+                fillOpacity: 0.85,
+                weight: 2
+            }).addTo(airportMap);
+
+            marker.bindPopup(`
+                <strong>${escapeHTML(airport.airport)}</strong><br>
+                Disruption: ${Number(airport.disruption_rate).toFixed(2)}%<br>
+                Departures: ${formatNumber(airport.total_departures)}
+            `);
+
+            marker.on("click", () => showAirportDetails(airport));
+        });
+
+        setTimeout(() => airportMap.invalidateSize(), 300);
+
+    } catch (error) {
+        console.error("Airport map error:", error);
+    }
+}
+
+/* =========================================================
+   ROUTE INTELLIGENCE
+========================================================= */
+
+let routeRecords = [];
+
+function createRouteRow(route, index, busiest = false) {
+
+    const routeName = route.route ||
+        `${route.departure_airport} → ${route.arrival_airport}`;
+
+    const rate = Number(route.disruption_rate || 0);
+
+    const rateColor = rate >= 60
+        ? "#ff7474"
+        : rate >= 54
+            ? "#f5b84b"
+            : "#43d6a0";
+
+    if (busiest) {
+        return `
+            <tr>
+                <td><span class="route-rank">${index + 1}</span></td>
+                <td class="route-name">${escapeHTML(routeName)}</td>
+                <td>${formatNumber(route.total_flights)}</td>
+                <td>${formatNumber(route.total_disruptions)}</td>
+                <td style="color:${rateColor};font-weight:700">${rate.toFixed(2)}%</td>
+                <td>${Number(route.average_delay_minutes || 0).toFixed(1)} min</td>
+            </tr>
+        `;
+    }
+
+    return `
+        <tr>
+            <td><span class="route-rank">${index + 1}</span></td>
+            <td class="route-name">${escapeHTML(routeName)}</td>
+            <td>
+                <div class="route-rate">
+                    <div class="route-rate-track">
+                        <div class="route-rate-fill" style="width:${Math.min(rate,100)}%;background:${rateColor}"></div>
+                    </div>
+                    <span class="route-rate-value">${rate.toFixed(2)}%</span>
+                </div>
+            </td>
+            <td>${formatNumber(route.total_flights)}</td>
+            <td>${formatNumber(route.delayed_flights)}</td>
+            <td>${formatNumber(route.cancelled_flights)}</td>
+            <td>${Number(route.average_delay_minutes || 0).toFixed(1)} min</td>
+        </tr>
+    `;
+}
+
+function renderDisruptedRoutes(search = "") {
+
+    const tbody = document.getElementById("routeTableBody");
+    const noResults = document.getElementById("routeNoResults");
+
+    const filtered = routeRecords.filter(route => {
+
+        const routeName = route.route ||
+            `${route.departure_airport} ${route.arrival_airport}`;
+
+        return routeName.toLowerCase().includes(search.toLowerCase());
+    });
+
+    tbody.innerHTML = filtered.length
+        ? filtered.slice(0, 10).map((route, index) => createRouteRow(route, index)).join("")
+        : "";
+
+    noResults.hidden = filtered.length !== 0;
+}
+
+async function loadRouteIntelligence() {
+
+    const tbody = document.getElementById("routeTableBody");
+    const busiestBody = document.getElementById("busiestRouteTableBody");
+
+    try {
+
+        const [allResponse, disruptedResponse] = await Promise.all([
+            fetch("/api/advanced/routes"),
+            fetch("/api/advanced/disrupted-routes?limit=10")
+        ]);
+
+        if (!allResponse.ok || !disruptedResponse.ok) {
+            throw new Error("Route API request failed");
+        }
+
+        const allRoutes = await allResponse.json();
+        const disruptedRoutes = await disruptedResponse.json();
+
+        routeRecords = Array.isArray(disruptedRoutes) ? disruptedRoutes : [];
+
+        const busiestRoutes = [...allRoutes]
+            .sort((a, b) => Number(b.total_flights || 0) - Number(a.total_flights || 0))
+            .slice(0, 10);
+
+        document.getElementById("routeCount").textContent =
+            `${allRoutes.length} ROUTES`;
+
+        document.getElementById("totalRoutes").textContent =
+            formatNumber(allRoutes.length);
+
+        if (routeRecords.length) {
+
+            const worst = routeRecords[0];
+
+            document.getElementById("worstRoute").textContent =
+                worst.route ||
+                `${worst.departure_airport} → ${worst.arrival_airport}`;
+
+            document.getElementById("worstRate").textContent =
+                `${Number(worst.disruption_rate).toFixed(2)}%`;
+        }
+
+        tbody.innerHTML = routeRecords.length
+            ? routeRecords.slice(0, 10).map((route, index) => createRouteRow(route, index)).join("")
+            : '<tr><td colspan="7" class="route-loading">No route records found.</td></tr>';
+
+        busiestBody.innerHTML = busiestRoutes.length
+            ? busiestRoutes.map((route, index) => createRouteRow(route, index, true)).join("")
+            : '<tr><td colspan="6" class="route-loading">No routes found.</td></tr>';
+
+    } catch (error) {
+
+        console.error("Route intelligence error:", error);
+
+        tbody.innerHTML =
+            '<tr><td colspan="7" class="route-error">Unable to load route data.</td></tr>';
+
+        busiestBody.innerHTML =
+            '<tr><td colspan="6" class="route-error">Unable to load route data.</td></tr>';
+    }
+}
+
+document.getElementById("routeSearch").addEventListener("input", function () {
+    renderDisruptedRoutes(this.value);
+});
+
+/* =========================================================
+   FLIGHT EXPLORER
+========================================================= */
+
+let currentFlightPage = 1;
+let totalFlightPages = 1;
+let flightFiltersReady = false;
+
+const flightElements = {
+    search: document.getElementById("flightSearch"),
+    status: document.getElementById("statusFilter"),
+    airline: document.getElementById("airlineFilter"),
+    departure: document.getElementById("departureAirportFilter"),
+    arrival: document.getElementById("arrivalAirportFilter"),
+    dateFrom: document.getElementById("dateFrom"),
+    dateTo: document.getElementById("dateTo"),
+    sortBy: document.getElementById("sortBy"),
+    sortOrder: document.getElementById("sortOrder"),
+    perPage: document.getElementById("perPage"),
+    tableBody: document.getElementById("flightTableBody"),
+    noResults: document.getElementById("noResults"),
+    previous: document.getElementById("previousPage"),
+    next: document.getElementById("nextPage"),
+    paginationInfo: document.getElementById("paginationInfo"),
+    tableNote: document.getElementById("tableNote"),
+    activeFilterNote: document.getElementById("activeFilterNote"),
+    details: document.getElementById("flightDetails"),
+    detailGrid: document.getElementById("flightDetailGrid")
+};
+
+function buildFlightParams() {
+
+    const params = new URLSearchParams();
+
+    params.set("page", currentFlightPage);
+    params.set("per_page", flightElements.perPage.value);
+    params.set("search", flightElements.search.value.trim());
+    params.set("status", flightElements.status.value);
+    params.set("airline", flightElements.airline.value);
+    params.set("departure_airport", flightElements.departure.value);
+    params.set("arrival_airport", flightElements.arrival.value);
+    params.set("date_from", flightElements.dateFrom.value);
+    params.set("date_to", flightElements.dateTo.value);
+    params.set("sort_by", flightElements.sortBy.value);
+    params.set("sort_order", flightElements.sortOrder.value);
+
+    return params;
+}
+
+function getStatusClass(status) {
+
+    const value = String(status || "").toLowerCase();
+
+    if (value.includes("cancel")) return "cancelled";
+    if (value.includes("delay")) return "delayed";
+
+    return "on-time";
+}
+
+function renderFlightTable(flights) {
+
+    const tbody = flightElements.tableBody;
+
+    if (!Array.isArray(flights) || flights.length === 0) {
+
+        tbody.innerHTML = "";
+        flightElements.noResults.hidden = false;
+
+        return;
+    }
+
+    flightElements.noResults.hidden = true;
+
+    tbody.innerHTML = flights.map(flight => {
+
+        const statusClass = getStatusClass(flight.status);
+
+        const scheduled = flight.scheduled_departure
+            ? new Date(flight.scheduled_departure).toLocaleString()
+            : "—";
+
+        return `
+            <tr class="flight-row" data-flight-id="${escapeHTML(flight.flight_id)}">
+                <td class="flight-number">${escapeHTML(flight.flight_number)}</td>
+                <td>${escapeHTML(flight.airline)}</td>
+                <td>${escapeHTML(flight.departure_airport || "—")}</td>
+                <td>${escapeHTML(flight.arrival_airport || "—")}</td>
+                <td>${escapeHTML(scheduled)}</td>
+                <td><span class="status ${statusClass}">${escapeHTML(flight.status)}</span></td>
+                <td>${formatNumber(flight.delay_minutes)} min</td>
+            </tr>
+        `;
+    }).join("");
+
+    tbody.querySelectorAll(".flight-row").forEach(row => {
+
+        row.addEventListener("click", function () {
+
+            const selectedFlight = flights.find(flight =>
+                String(flight.flight_id) === String(this.dataset.flightId)
+            );
+
+            if (selectedFlight) showFlightDetails(selectedFlight);
+        });
+    });
+}
+
+function showFlightDetails(flight) {
+
+    const fields = [
+        ["Flight ID", flight.flight_id],
+        ["Flight Number", flight.flight_number],
+        ["Airline", flight.airline],
+        ["Departure Airport", `${flight.departure_airport || "—"} · ${flight.departure_city || ""}, ${flight.departure_country || ""}`],
+        ["Arrival Airport", `${flight.arrival_airport || "—"} · ${flight.arrival_city || ""}, ${flight.arrival_country || ""}`],
+        ["Scheduled Departure", flight.scheduled_departure],
+        ["Actual Departure", flight.actual_departure],
+        ["Status", flight.status],
+        ["Delay", `${flight.delay_minutes || 0} minutes`],
+        ["Disruption Reason", flight.disruption_reason || "None"]
+    ];
+
+    flightElements.detailGrid.innerHTML = fields.map(([label, value]) => `
+        <div class="flight-detail-item">
+            <span>${escapeHTML(label)}</span>
+            <strong>${escapeHTML(value || "—")}</strong>
+        </div>
+    `).join("");
+
+    flightElements.details.classList.add("visible");
+
+    flightElements.details.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+    });
+}
+
+async function loadFlightFilters() {
+
+    try {
+
+        const response = await fetch("/api/flights/filters");
+
+        if (!response.ok) throw new Error("Flight filter API failed");
+
+        const data = await response.json();
+
+        (data.airlines || []).forEach(airline => {
+
+            const option = document.createElement("option");
+
+            option.value = airline;
+            option.textContent = airline;
+
+            flightElements.airline.appendChild(option);
+        });
+
+        (data.departure_airports || []).forEach(airport => {
+
+            const option = document.createElement("option");
+
+            option.value = airport;
+            option.textContent = airport;
+
+            flightElements.departure.appendChild(option);
+        });
+
+        (data.arrival_airports || []).forEach(airport => {
+
+            const option = document.createElement("option");
+
+            option.value = airport;
+            option.textContent = airport;
+
+            flightElements.arrival.appendChild(option);
+        });
+
+        flightFiltersReady = true;
+
+        flightElements.activeFilterNote.textContent =
+            `${(data.airlines || []).length} airlines and ${(data.departure_airports || []).length} departure airports available.`;
+
+    } catch (error) {
+
+        console.error("Flight filters error:", error);
+
+        flightElements.activeFilterNote.textContent =
+            "Unable to load filter options.";
+    }
+}
+
+async function loadFlights() {
+
+    const tbody = flightElements.tableBody;
+
+    tbody.innerHTML =
+        '<tr><td colspan="7" class="empty-state">Loading flight records...</td></tr>';
+
+    flightElements.noResults.hidden = true;
+    flightElements.details.classList.remove("visible");
+
+    try {
+
+        const params = buildFlightParams();
+
+        const response = await fetch(`/api/flights?${params.toString()}`);
+
+        if (!response.ok) throw new Error(`Flight API returned ${response.status}`);
+
+        const data = await response.json();
+
+        renderFlightTable(data.flights || []);
+
+        currentFlightPage = Number(data.page || 1);
+        totalFlightPages = Number(data.total_pages || 1);
+
+        flightElements.paginationInfo.textContent =
+            `Page ${currentFlightPage} of ${totalFlightPages}`;
+
+        flightElements.previous.disabled = currentFlightPage <= 1;
+        flightElements.next.disabled = currentFlightPage >= totalFlightPages;
+
+        flightElements.tableNote.textContent =
+            `${formatNumber(data.total)} matching flights · ${data.per_page} records per page`;
+
+        flightElements.activeFilterNote.textContent =
+            `${formatNumber(data.total)} matching records found. Click any flight row to view its details.`;
+
+    } catch (error) {
+
+        console.error("Flight Explorer error:", error);
+
+        tbody.innerHTML = `
+            <tr><td colspan="7" class="empty-state">
+                Unable to load flights. Please check the server and try again.
+            </td></tr>
+        `;
+
+        flightElements.tableNote.textContent =
+            "Flight data could not be loaded.";
+    }
+}
+
+function applyFlightFilters() {
+    currentFlightPage = 1;
+    loadFlights();
+}
+
+document.getElementById("applyFilters").addEventListener("click", applyFlightFilters);
+
+document.getElementById("resetFilters").addEventListener("click", function () {
+
+    flightElements.search.value = "";
+    flightElements.status.value = "all";
+    flightElements.airline.value = "all";
+    flightElements.departure.value = "all";
+    flightElements.arrival.value = "all";
+    flightElements.dateFrom.value = "";
+    flightElements.dateTo.value = "";
+    flightElements.sortBy.value = "scheduled_departure";
+    flightElements.sortOrder.value = "desc";
+    flightElements.perPage.value = "100";
+
+    currentFlightPage = 1;
+
+    loadFlights();
+});
+
+flightElements.previous.addEventListener("click", function () {
+
+    if (currentFlightPage > 1) {
+        currentFlightPage--;
+        loadFlights();
+    }
+});
+
+flightElements.next.addEventListener("click", function () {
+
+    if (currentFlightPage < totalFlightPages) {
+        currentFlightPage++;
+        loadFlights();
+    }
+});
+
+[
+    flightElements.status,
+    flightElements.airline,
+    flightElements.departure,
+    flightElements.arrival,
+    flightElements.sortBy,
+    flightElements.sortOrder,
+    flightElements.perPage,
+    flightElements.dateFrom,
+    flightElements.dateTo
+].forEach(element => {
+
+    element.addEventListener("change", function () {
+
+        if (flightFiltersReady) applyFlightFilters();
+    });
+});
+
+let flightSearchTimer;
+
+flightElements.search.addEventListener("input", function () {
+
+    clearTimeout(flightSearchTimer);
+
+    flightSearchTimer = setTimeout(() => {
+
+        if (flightFiltersReady) applyFlightFilters();
+
+    }, 450);
+});
+
+/* =========================================================
+   PHASE 13 — CSV EXPORT
+========================================================= */
+
+const exportCsvButton = document.getElementById("exportCsvBtn");
+
+exportCsvButton.addEventListener("click", async function () {
+
+    const originalText = exportCsvButton.innerHTML;
+
+    exportCsvButton.disabled = true;
+    exportCsvButton.innerHTML = "Preparing CSV...";
+
+    try {
+
+        // Use the same active filters and sorting as Flight Explorer.
+        // Pagination is deliberately excluded so every matching record exports.
+
+        const params = buildFlightParams();
+
+        params.delete("page");
+        params.delete("per_page");
+
+        const response = await fetch(
+            `/api/flights/export?${params.toString()}`
+        );
+
+        if (!response.ok) {
+
+            let message = "CSV export failed.";
+
+            try {
+                const errorData = await response.json();
+                message = errorData.message || errorData.error || message;
+            } catch (_) {}
+
+            throw new Error(message);
+        }
+
+        const blob = await response.blob();
+
+        if (!blob.size) {
+            throw new Error("The exported CSV file is empty.");
+        }
+
+        const downloadUrl = URL.createObjectURL(blob);
+
+        const downloadLink = document.createElement("a");
+
+        downloadLink.href = downloadUrl;
+        downloadLink.download = "FLYBIT_Flight_Export.csv";
+
+        document.body.appendChild(downloadLink);
+
+        downloadLink.click();
+
+        downloadLink.remove();
+
+        URL.revokeObjectURL(downloadUrl);
+
+        flightElements.activeFilterNote.textContent =
+            "CSV export downloaded successfully.";
+
+    } catch (error) {
+
+        console.error("CSV export error:", error);
+
+        alert(error.message || "Unable to export CSV.");
+
+    } finally {
+
+        exportCsvButton.disabled = false;
+        exportCsvButton.innerHTML = originalText;
+    }
+});
+
+/* =========================================================
+   INITIAL DASHBOARD LOAD
+========================================================= */
+
+async function initializeDashboard() {
+
+    loadDashboardCharts();
+
+    loadAirportMap();
+
+    loadRouteIntelligence();
+
+    await loadFlightFilters();
+
+    await loadFlights();
+}
+
+initializeDashboard();
+</script>
+
+<script>
+/* =========================================================
+   FLYBIT AI ASSISTANT — GEMINI + CONVERSATION MEMORY
+========================================================= */
+
+const aiMessages = document.getElementById("aiMessages");
+const aiQuestion = document.getElementById("aiQuestion");
+const aiSendButton = document.getElementById("aiSendButton");
+const aiClearButton = document.getElementById("aiClearButton");
+const aiStatus = document.getElementById("aiStatus");
+
+let aiRequestInProgress = false;
+
+function renderAIText(text) {
+
+    const container = document.createElement("div");
+    const lines = String(text || "").split("\n");
+
+    let list = null;
+
+    function flushList() {
+        if (list) {
+            container.appendChild(list);
+            list = null;
+        }
+    }
+
+    lines.forEach(line => {
+
+        const trimmed = line.trim();
+
+        if (!trimmed) {
+            flushList();
+            return;
+        }
+
+        const unordered = trimmed.match(/^[-*]\s+(.+)$/);
+        const ordered = trimmed.match(/^\d+[.)]\s+(.+)$/);
+
+        if (unordered || ordered) {
+
+            const listType = ordered ? "ol" : "ul";
+
+            if (!list || list.tagName.toLowerCase() !== listType) {
+                flushList();
+                list = document.createElement(listType);
+            }
+
+            const item = document.createElement("li");
+            item.textContent = (unordered || ordered)[1];
+
+            list.appendChild(item);
+
+            return;
+        }
+
+        flushList();
+
+        const paragraph = document.createElement("p");
+
+        paragraph.textContent = trimmed
+            .replace(/^#{1,6}\s*/, "")
+            .replace(/\*\*/g, "")
+            .replace(/`/g, "");
+
+        container.appendChild(paragraph);
+    });
+
+    flushList();
+
+    return container;
+}
+
+function addAIMessage(message, type = "bot") {
+
+    const messageElement = document.createElement("div");
+
+    messageElement.className = `ai-message ${type}`;
+
+    if (type === "bot") {
+        messageElement.appendChild(renderAIText(message));
+    } else {
+        messageElement.textContent = message;
+    }
+
+    aiMessages.appendChild(messageElement);
+
+    aiMessages.scrollTop = aiMessages.scrollHeight;
+
+    return messageElement;
+}
+
+function showAITyping() {
+
+    const typingElement = document.createElement("div");
+
+    typingElement.className = "ai-message bot";
+    typingElement.id = "aiTyping";
+
+    typingElement.innerHTML = `
+        <div class="ai-typing">
+            <span></span><span></span><span></span>
+        </div>
+    `;
+
+    aiMessages.appendChild(typingElement);
+
+    aiMessages.scrollTop = aiMessages.scrollHeight;
+}
+
+function removeAITyping() {
+
+    const typingElement = document.getElementById("aiTyping");
+
+    if (typingElement) typingElement.remove();
+}
+
+function setAILoading(isLoading) {
+
+    aiRequestInProgress = isLoading;
+
+    aiSendButton.disabled = isLoading;
+    aiQuestion.disabled = isLoading;
+    aiClearButton.disabled = isLoading;
+
+    aiSendButton.textContent = isLoading ? "Thinking..." : "Send";
+
+    aiStatus.textContent = isLoading
+        ? "AI is thinking..."
+        : "AI Assistant ready";
+}
+
+async function sendAIQuestion() {
+
+    if (aiRequestInProgress) return;
+
+    const question = aiQuestion.value.trim();
+
+    if (!question) return;
+
+    if (question.length > 4000) {
+        addAIMessage("Your question is too long. Please keep it under 4,000 characters.", "error");
+        return;
+    }
+
+    addAIMessage(question, "user");
+
+    aiQuestion.value = "";
+
+    setAILoading(true);
+    showAITyping();
+
+    try {
+
+        const response = await fetch("/api/ai-assistant", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ question })
+        });
+
+        const result = await response.json();
+
+        removeAITyping();
+
+        if (!response.ok) {
+            throw new Error(
+                result.answer ||
+                result.error ||
+                `Server error: ${response.status}`
+            );
+        }
+
+        if (!result.answer) {
+            throw new Error("The AI returned an empty response.");
+        }
+
+        addAIMessage(result.answer, "bot");
+
+    } catch (error) {
+
+        removeAITyping();
+
+        console.error("FLYBIT AI error:", error);
+
+        addAIMessage(
+            error.message || "Unable to connect to the AI Assistant. Please try again.",
+            "error"
+        );
+
+    } finally {
+
+        setAILoading(false);
+        aiQuestion.focus();
+    }
+}
+
+aiSendButton.addEventListener("click", sendAIQuestion);
+
+aiQuestion.addEventListener("keydown", function (event) {
+
+    if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendAIQuestion();
+    }
+});
+
+aiClearButton.addEventListener("click", async function () {
+
+    if (aiRequestInProgress) return;
+
+    const confirmed = window.confirm("Clear your current AI conversation?");
+
+    if (!confirmed) return;
+
+    aiClearButton.disabled = true;
+
+    try {
+
+        const response = await fetch("/api/ai-assistant/clear", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Unable to clear conversation.");
+        }
+
+        aiMessages.innerHTML = "";
+
+        addAIMessage(
+            "Conversation cleared! I am ready for a new discussion.\n\nAsk me about FLYBIT flight data, airline performance, airports, routes, or any general topic.",
+            "bot"
+        );
+
+        aiStatus.textContent = "New conversation started";
+
+    } catch (error) {
+
+        console.error("Clear conversation error:", error);
+
+        addAIMessage("Unable to clear the conversation. Please try again.", "error");
+
+    } finally {
+
+        aiClearButton.disabled = false;
+    }
+});
+
+/* =========================================================
+   SIDEBAR NAVIGATION
+========================================================= */
+
+document.querySelectorAll('.sidebar .nav-link[href^="#"]').forEach(link => {
+
+    link.addEventListener("click", function () {
+
+        document.querySelectorAll(".sidebar .nav-link").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        this.classList.add("active");
+    });
+});
+
+console.log("FLYBIT Phase 13 Dashboard loaded.");
+console.log("CSV Export initialized.");
+</script>
+
+</body>
+</html>

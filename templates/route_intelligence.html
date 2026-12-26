@@ -1,0 +1,446 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLYBIT | Route Intelligence</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --bg: #080d18;
+    --panel: #111a2b;
+    --panel2: #162238;
+    --border: #25334a;
+    --text: #edf3ff;
+    --muted: #8998ae;
+    --blue: #5595ff;
+    --green: #27d7a0;
+    --red: #ff657b;
+    --yellow: #ffc766;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+}
+header {
+    padding: 24px 4%;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+.brand {
+    font: 700 23px 'Space Grotesk';
+    letter-spacing: 1px;
+}
+.brand span { color: var(--blue); }
+.header-right { color: var(--muted); font-size: 12px; }
+main { padding: 30px 4%; max-width: 1600px; margin: auto; }
+.heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+h1 { font: 700 30px 'Space Grotesk'; margin: 0 0 7px; }
+.subtitle { color: var(--muted); font-size: 13px; }
+button {
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: white;
+    border-radius: 8px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-weight: 600;
+}
+button:hover { border-color: var(--blue); }
+.kpis {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 20px;
+    min-width: 0;
+}
+.kpi-label { color: var(--muted); font-size: 12px; margin-bottom: 13px; }
+.kpi-value { font: 700 27px 'Space Grotesk'; }
+.kpi-note { color: var(--muted); font-size: 11px; margin-top: 8px; }
+.section-title {
+    font: 600 17px 'Space Grotesk';
+    margin: 0 0 17px;
+}
+.chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+.chart-wrap { height: 290px; position: relative; }
+.table-card { margin-bottom: 22px; }
+.table-scroll { overflow-x: auto; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px;
+    font-size: 12px;
+}
+th {
+    color: var(--muted);
+    font-weight: 600;
+    text-align: left;
+    padding: 13px 12px;
+    border-bottom: 1px solid var(--border);
+}
+td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #202d42;
+}
+tbody tr:hover { background: #17243a; }
+.route-code { font-weight: 700; color: #dce8ff; }
+.muted { color: var(--muted); }
+.score { font-weight: 700; }
+.risk {
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+.risk.High { background: #48202c; color: #ff8495; }
+.risk.Medium { background: #47391f; color: #ffd17b; }
+.risk.Low { background: #173d35; color: #65e8bd; }
+.disclaimer {
+    border: 1px solid var(--border);
+    background: #101a2a;
+    padding: 16px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+.loading { color: var(--muted); padding: 25px 0; }
+.error { color: var(--red); }
+@media(max-width: 1050px) {
+    .kpis { grid-template-columns: repeat(3, 1fr); }
+}
+@media(max-width: 700px) {
+    main { padding: 22px 4%; }
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+    .chart-grid { grid-template-columns: 1fr; }
+    h1 { font-size: 24px; }
+    .kpi-value { font-size: 22px; }
+}
+</style>
+</head>
+
+<body>
+<header>
+    <div class="brand">FLY<span>BIT</span></div>
+    <div class="header-right">FLIGHT DISRUPTION INTELLIGENCE PLATFORM</div>
+</header>
+
+<main>
+    <div class="heading">
+        <div>
+            <h1>Route Intelligence</h1>
+            <div class="subtitle">Historical route performance, reliability and disruption analysis</div>
+        </div>
+        <button onclick="loadRouteData()">↻ Refresh Data</button>
+    </div>
+
+    <div id="loading" class="loading">Loading route intelligence...</div>
+    <div id="error" class="error"></div>
+
+    <section class="kpis">
+        <div class="card">
+            <div class="kpi-label">TOTAL ROUTES</div>
+            <div class="kpi-value" id="totalRoutes">—</div>
+            <div class="kpi-note">Unique airport pairs</div>
+        </div>
+        <div class="card">
+            <div class="kpi-label">TOTAL FLIGHTS</div>
+            <div class="kpi-value" id="totalFlights">—</div>
+            <div class="kpi-note">Records analyzed</div>
+        </div>
+        <div class="card">
+            <div class="kpi-label">DISRUPTED FLIGHTS</div>
+            <div class="kpi-value" id="disruptedFlights">—</div>
+            <div class="kpi-note">Delayed + cancelled</div>
+        </div>
+        <div class="card">
+            <div class="kpi-label">DISRUPTION RATE</div>
+            <div class="kpi-value" id="disruptionRate">—</div>
+            <div class="kpi-note">Across all routes</div>
+        </div>
+        <div class="card">
+            <div class="kpi-label">AVG. RELIABILITY</div>
+            <div class="kpi-value" id="reliability">—</div>
+            <div class="kpi-note">Experimental route score</div>
+        </div>
+    </section>
+
+    <section class="chart-grid">
+        <div class="card">
+            <h2 class="section-title">Highest Disruption Routes</h2>
+            <div class="chart-wrap"><canvas id="riskChart"></canvas></div>
+        </div>
+        <div class="card">
+            <h2 class="section-title">Safest Routes by Reliability</h2>
+            <div class="chart-wrap"><canvas id="safeChart"></canvas></div>
+        </div>
+        <div class="card">
+            <h2 class="section-title">Busiest Routes</h2>
+            <div class="chart-wrap"><canvas id="busyChart"></canvas></div>
+        </div>
+        <div class="card">
+            <h2 class="section-title">Route Disruption Distribution</h2>
+            <div class="chart-wrap"><canvas id="distributionChart"></canvas></div>
+        </div>
+    </section>
+
+    <section class="card table-card">
+        <h2 class="section-title">Highest Risk Routes</h2>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ROUTE</th><th>DEPARTURE</th><th>ARRIVAL</th>
+                        <th>FLIGHTS</th><th>DISRUPTED</th>
+                        <th>AVG DELAY</th><th>DISRUPTION</th>
+                        <th>RELIABILITY</th><th>RISK</th>
+                    </tr>
+                </thead>
+                <tbody id="riskTable">
+                    <tr><td colspan="9">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card table-card">
+        <h2 class="section-title">Safest Routes</h2>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ROUTE</th><th>DEPARTURE</th><th>ARRIVAL</th>
+                        <th>FLIGHTS</th><th>DISRUPTION</th>
+                        <th>RELIABILITY</th><th>RISK</th>
+                    </tr>
+                </thead>
+                <tbody id="safeTable">
+                    <tr><td colspan="7">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="disclaimer">
+        <strong>Data & Model Notice:</strong> This dashboard analyzes historical simulated flight records.
+        Route reliability is calculated as 100 minus the historical disruption rate.
+        Risk categories are experimental analytical indicators. They do not represent live aviation
+        conditions, actual route safety assessments, or guaranteed future performance.
+    </div>
+</main>
+
+<script>
+let charts = {};
+
+function number(value) {
+    return Number(value || 0).toLocaleString("en-IN");
+}
+
+function percent(value) {
+    return Number(value || 0).toFixed(2) + "%";
+}
+
+function riskClass(value) {
+    return ["High", "Medium", "Low"].includes(value) ? value : "Medium";
+}
+
+function routeName(route) {
+    return route.route ||
+        `${route.departure_airport} → ${route.arrival_airport}`;
+}
+
+function makeChart(id, type, labels, values, label, color) {
+    if (charts[id]) charts[id].destroy();
+
+    charts[id] = new Chart(document.getElementById(id), {
+        type,
+        data: {
+            labels,
+            datasets: [{
+                label,
+                data: values,
+                backgroundColor: color,
+                borderColor: color,
+                borderWidth: 2,
+                borderRadius: 5,
+                tension: 0.35
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: type === "bar" && id !== "busyChart" ? "y" : "x",
+            plugins: {
+                legend: {
+                    labels: { color: "#aab8cc", font: { family: "DM Sans" } }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: "#8998ae" },
+                    grid: { color: "#25334a" }
+                },
+                y: {
+                    ticks: { color: "#aab8cc" },
+                    grid: { color: "#25334a" }
+                }
+            }
+        }
+    });
+}
+
+function riskRows(routes) {
+    return routes.map(r => `
+        <tr>
+            <td class="route-code">${routeName(r)}</td>
+            <td>${r.departure_city || "—"}, ${r.departure_country || ""}</td>
+            <td>${r.arrival_city || "—"}, ${r.arrival_country || ""}</td>
+            <td>${number(r.total_flights)}</td>
+            <td>${number(r.disrupted_flights)}</td>
+            <td>${Number(r.average_delay || 0).toFixed(2)} min</td>
+            <td>${percent(r.disruption_rate)}</td>
+            <td class="score">${percent(r.reliability_score)}</td>
+            <td><span class="risk ${riskClass(r.risk_level)}">${riskClass(r.risk_level)}</span></td>
+        </tr>
+    `).join("");
+}
+
+function safeRows(routes) {
+    return routes.map(r => `
+        <tr>
+            <td class="route-code">${routeName(r)}</td>
+            <td>${r.departure_city || "—"}, ${r.departure_country || ""}</td>
+            <td>${r.arrival_city || "—"}, ${r.arrival_country || ""}</td>
+            <td>${number(r.total_flights)}</td>
+            <td>${percent(r.disruption_rate)}</td>
+            <td class="score">${percent(r.reliability_score)}</td>
+            <td><span class="risk ${riskClass(r.risk_level)}">${riskClass(r.risk_level)}</span></td>
+        </tr>
+    `).join("");
+}
+
+async function loadRouteData() {
+    document.getElementById("loading").style.display = "block";
+    document.getElementById("error").textContent = "";
+
+    try {
+        const response = await fetch("/api/route-intelligence");
+        if (!response.ok) throw new Error("API returned HTTP " + response.status);
+
+        const data = await response.json();
+        if (data.status !== "success") {
+            throw new Error(data.message || "Unable to load route data.");
+        }
+
+        const s = data.summary;
+        const risky = data.highest_risk_routes || [];
+        const safest = data.safest_routes || [];
+        const busiest = data.busiest_routes || [];
+        const all = data.all_routes || [];
+
+        document.getElementById("totalRoutes").textContent = number(s.total_routes);
+        document.getElementById("totalFlights").textContent = number(s.total_flights);
+        document.getElementById("disruptedFlights").textContent = number(s.total_disrupted_flights);
+        document.getElementById("disruptionRate").textContent = percent(s.average_disruption_rate);
+        document.getElementById("reliability").textContent = percent(s.average_route_reliability);
+
+        document.getElementById("riskTable").innerHTML =
+            risky.length ? riskRows(risky) : '<tr><td colspan="9">No routes found</td></tr>';
+
+        document.getElementById("safeTable").innerHTML =
+            safest.length ? safeRows(safest) : '<tr><td colspan="7">No routes found</td></tr>';
+
+        makeChart(
+            "riskChart", "bar",
+            risky.slice(0, 8).map(routeName),
+            risky.slice(0, 8).map(r => r.disruption_rate),
+            "Disruption rate (%)", "#ff657b"
+        );
+
+        makeChart(
+            "safeChart", "bar",
+            safest.slice(0, 8).map(routeName),
+            safest.slice(0, 8).map(r => r.reliability_score),
+            "Reliability score", "#27d7a0"
+        );
+
+        makeChart(
+            "busyChart", "bar",
+            busiest.slice(0, 8).map(routeName),
+            busiest.slice(0, 8).map(r => r.total_flights),
+            "Flight count", "#5595ff"
+        );
+
+        const distribution = [
+            all.filter(r => r.risk_level === "Low").length,
+            all.filter(r => r.risk_level === "Medium").length,
+            all.filter(r => r.risk_level === "High").length
+        ];
+
+        if (charts.distributionChart) charts.distributionChart.destroy();
+        charts.distributionChart = new Chart(
+            document.getElementById("distributionChart"), {
+                type: "doughnut",
+                data: {
+                    labels: ["Low Risk", "Medium Risk", "High Risk"],
+                    datasets: [{
+                        data: distribution,
+                        backgroundColor: ["#27d7a0", "#ffc766", "#ff657b"],
+                        borderColor: "#111a2b",
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: "bottom",
+                            labels: { color: "#aab8cc", padding: 20 }
+                        }
+                    }
+                }
+            }
+        );
+
+    } catch (error) {
+        document.getElementById("error").textContent =
+            "Route Intelligence Error: " + error.message;
+    } finally {
+        document.getElementById("loading").style.display = "none";
+    }
+}
+
+loadRouteData();
+</script>
+</body>
+</html>

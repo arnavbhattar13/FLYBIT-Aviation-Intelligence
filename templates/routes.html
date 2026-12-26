@@ -1,0 +1,1154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLYBIT | Route Intelligence</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    >
+
+    <style>
+        :root {
+            --bg: #080f1c;
+            --sidebar: #0b1423;
+            --panel: #101c2d;
+            --panel2: #0d1929;
+            --border: #1c2b40;
+            --text: #e9f0fa;
+            --muted: #8292a9;
+            --blue: #4b9cff;
+            --green: #43d6a0;
+            --orange: #ffad5c;
+            --red: #ff647c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 245px;
+            min-width: 245px;
+            background: var(--sidebar);
+            border-right: 1px solid var(--border);
+            padding: 25px 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            padding: 0 12px;
+        }
+
+        .brand span {
+            color: var(--blue);
+        }
+
+        .brand-subtitle {
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 2px;
+            padding: 5px 12px 30px;
+        }
+
+        .nav-label {
+            color: #62738b;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 15px 12px 10px;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 12px;
+            margin: 3px 0;
+            color: var(--muted);
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: #142944;
+            color: #fff;
+        }
+
+        .nav-link.active {
+            border-left: 3px solid var(--blue);
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 15px 12px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.8;
+        }
+
+        .main {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            color: var(--blue);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .simulation {
+            border: 1px solid #72532d;
+            background: #332719;
+            color: #ffc47c;
+            padding: 9px 13px;
+            border-radius: 7px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .kpi-label {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 12px;
+        }
+
+        .kpi-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 27px;
+            font-weight: 700;
+        }
+
+        .kpi-note {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 8px;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 16px;
+        }
+
+        .section-description {
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .map-card {
+            margin-bottom: 20px;
+        }
+
+        .map-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+        }
+
+        #routeMap {
+            height: 510px;
+            width: 100%;
+            border-radius: 9px;
+            overflow: hidden;
+            background: #0b1728;
+            margin-top: 17px;
+        }
+
+        .leaflet-container {
+            background: #0b1728;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .leaflet-popup-content-wrapper,
+        .leaflet-popup-tip {
+            background: #101c2d;
+            color: #e9f0fa;
+        }
+
+        .leaflet-popup-content {
+            font-size: 12px;
+        }
+
+        .map-popup strong {
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .map-popup p {
+            margin-top: 5px;
+            color: #aab8ca;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 17px;
+        }
+
+        .filters select,
+        .filters input {
+            background: #0b1728;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 10px 12px;
+            outline: none;
+            font-family: inherit;
+            font-size: 12px;
+        }
+
+        .filters select:focus,
+        .filters input:focus {
+            border-color: var(--blue);
+        }
+
+        .filters input {
+            min-width: 190px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1.2fr .8fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .detail-panel {
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 18px;
+            min-height: 220px;
+        }
+
+        .detail-empty {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+            padding-top: 15px;
+        }
+
+        .detail-route {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 23px;
+            font-weight: 700;
+            margin: 10px 0 17px;
+        }
+
+        .detail-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .detail-stat {
+            background: #142338;
+            border-radius: 7px;
+            padding: 12px;
+        }
+
+        .detail-stat span {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 7px;
+        }
+
+        .detail-stat strong {
+            font-size: 17px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th {
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 600;
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px 10px;
+            border-bottom: 1px solid #1a293c;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        tbody tr:hover {
+            background: #17263a;
+        }
+
+        .route-name {
+            font-weight: 700;
+            color: #eaf2ff;
+        }
+
+        .rate {
+            font-weight: 700;
+        }
+
+        .red { color: var(--red); }
+        .orange { color: var(--orange); }
+        .green { color: var(--green); }
+
+        .status-message {
+            color: var(--muted);
+            font-size: 12px;
+            padding: 20px 0;
+        }
+
+        .footer {
+            color: #64748b;
+            font-size: 10px;
+            text-align: center;
+            padding: 20px 0 5px;
+        }
+
+        @media (max-width: 1100px) {
+            .sidebar {
+                width: 205px;
+                min-width: 205px;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 760px) {
+            .app {
+                display: block;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                padding: 15px;
+            }
+
+            .brand-subtitle,
+            .nav-label,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 5px;
+                margin-top: 12px;
+            }
+
+            .nav-link {
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+
+            .main {
+                padding: 18px;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            #routeMap {
+                height: 390px;
+            }
+        }
+
+        @media (max-width: 420px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">FLY<span>BIT</span></div>
+        <div class="brand-subtitle">FLIGHT INTELLIGENCE</div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+            <a class="nav-link" href="/">Dashboard</a>
+            <a class="nav-link" href="/analytics">Advanced Analytics</a>
+            <a class="nav-link active" href="/routes">Route Intelligence</a>
+        </nav>
+
+        <div class="nav-label">INTELLIGENCE</div>
+
+        <nav>
+            <a class="nav-link" href="/#airportMap">Airport Intelligence</a>
+            <a class="nav-link" href="/#flightExplorer">Flight Explorer</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            FLYBIT Flight Intelligence Platform<br>
+            Phase 9 · Route Intelligence
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">NETWORK INTELLIGENCE / PHASE 09</div>
+                <h1>Route Intelligence</h1>
+                <p class="subtitle">
+                    Explore flight connections and analyze route-level disruptions.
+                </p>
+            </div>
+
+            <div class="simulation">SIMULATED DATASET</div>
+        </header>
+
+        <section class="kpi-grid">
+            <div class="card">
+                <div class="kpi-label">TOTAL ROUTES</div>
+                <div class="kpi-value" id="totalRoutes">--</div>
+                <div class="kpi-note">Unique airport connections</div>
+            </div>
+
+            <div class="card">
+                <div class="kpi-label">TOTAL FLIGHTS</div>
+                <div class="kpi-value" id="totalFlights">--</div>
+                <div class="kpi-note">Flights across analyzed routes</div>
+            </div>
+
+            <div class="card">
+                <div class="kpi-label">AVERAGE DISRUPTION</div>
+                <div class="kpi-value" id="averageDisruption">--</div>
+                <div class="kpi-note">Across route records</div>
+            </div>
+
+            <div class="card">
+                <div class="kpi-label">MOST DISRUPTED ROUTE</div>
+                <div class="kpi-value" id="topRoute">--</div>
+                <div class="kpi-note" id="topRouteNote">Highest disruption rate</div>
+            </div>
+        </section>
+
+        <section class="card map-card">
+            <div class="section-heading">
+                <div>
+                    <h2>Global Flight Network</h2>
+                    <p class="section-description">
+                        Select a connection on the map to inspect its performance.
+                    </p>
+                </div>
+                <div class="map-legend">
+                    <div class="legend-item">
+                        <span class="legend-dot" style="background:#ff647c"></span>
+                        High
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot" style="background:#ffad5c"></span>
+                        Moderate
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-dot" style="background:#43d6a0"></span>
+                        Lower
+                    </div>
+                </div>
+            </div>
+
+            <div id="routeMap"></div>
+            <p class="section-description">
+                Lines represent airport-pair connections in the simulated dataset.
+                This is not live aircraft tracking.
+            </p>
+        </section>
+
+        <section class="content-grid">
+
+            <div class="card">
+                <div class="section-heading">
+                    <div>
+                        <h2>Route Explorer</h2>
+                        <p class="section-description">
+                            Filter and inspect airport connections.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="filters">
+                    <select id="originFilter">
+                        <option value="all">All origins</option>
+                    </select>
+
+                    <select id="destinationFilter">
+                        <option value="all">All destinations</option>
+                    </select>
+
+                    <select id="disruptionFilter">
+                        <option value="0">All disruption levels</option>
+                        <option value="50">50% and above</option>
+                        <option value="55">55% and above</option>
+                        <option value="60">60% and above</option>
+                    </select>
+
+                    <input
+                        type="text"
+                        id="routeSearch"
+                        placeholder="Search airport code..."
+                    >
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ROUTE</th>
+                                <th>FLIGHTS</th>
+                                <th>DISRUPTION</th>
+                                <th>AVG DELAY</th>
+                            </tr>
+                        </thead>
+                        <tbody id="routeTableBody">
+                            <tr>
+                                <td colspan="4" class="status-message">
+                                    Loading route data...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-heading">
+                    <div>
+                        <h2>Selected Route</h2>
+                        <p class="section-description">
+                            Detailed route performance.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="detail-panel" id="routeDetails">
+                    <div class="detail-empty">
+                        Select a route from the map or route table to view its
+                        statistics here.
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <section class="card">
+            <div class="section-heading">
+                <div>
+                    <h2>Top 10 Most Disrupted Routes</h2>
+                    <p class="section-description">
+                        Airport connections ranked by disruption percentage.
+                    </p>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>RANK</th>
+                            <th>ROUTE</th>
+                            <th>TOTAL FLIGHTS</th>
+                            <th>DISRUPTED</th>
+                            <th>DISRUPTION RATE</th>
+                            <th>AVG DELAY</th>
+                        </tr>
+                    </thead>
+                    <tbody id="topRoutesBody">
+                        <tr>
+                            <td colspan="6" class="status-message">
+                                Loading disrupted routes...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="footer">
+            FLYBIT © 2026 · Flight Disruption Intelligence Platform · Simulated Data
+        </div>
+
+    </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // Airport coordinates used by the simulated flight network.
+    const AIRPORTS = {
+        CDG: { name: "Paris Charles de Gaulle", coords: [49.0097, 2.5479] },
+        HND: { name: "Tokyo Haneda", coords: [35.5494, 139.7798] },
+        SIN: { name: "Singapore Changi", coords: [1.3644, 103.9915] },
+        DEL: { name: "Delhi", coords: [28.5562, 77.1000] },
+        JFK: { name: "New York JFK", coords: [40.6413, -73.7781] },
+        MAA: { name: "Chennai", coords: [12.9941, 80.1709] },
+        HYD: { name: "Hyderabad", coords: [17.2403, 78.4294] },
+        CCU: { name: "Kolkata", coords: [22.6547, 88.4467] },
+        SYD: { name: "Sydney", coords: [-33.9399, 151.1753] },
+        LHR: { name: "London Heathrow", coords: [51.4700, -0.4543] },
+        BLR: { name: "Bengaluru", coords: [13.1986, 77.7066] },
+        DXB: { name: "Dubai", coords: [25.2532, 55.3657] },
+        FRA: { name: "Frankfurt", coords: [50.0379, 8.5622] },
+        DOH: { name: "Doha", coords: [25.2731, 51.6081] },
+        BOM: { name: "Mumbai", coords: [19.0896, 72.8656] }
+    };
+
+    let allRoutes = [];
+    let routeLayers = [];
+    let airportLayers = [];
+    let map;
+
+    function getRouteColor(rate) {
+        if (rate >= 60) return "#ff647c";
+        if (rate >= 54) return "#ffad5c";
+        return "#43d6a0";
+    }
+
+    function getRateClass(rate) {
+        if (rate >= 60) return "red";
+        if (rate >= 54) return "orange";
+        return "green";
+    }
+
+    function formatNumber(value) {
+        return Number(value || 0).toLocaleString("en-IN");
+    }
+
+    function getRouteName(route) {
+        return route.route ||
+            `${route.departure_airport} → ${route.arrival_airport}`;
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]);
+    }
+
+    function initializeMap() {
+        map = L.map("routeMap", {
+            center: [25, 20],
+            zoom: 2,
+            minZoom: 2,
+            worldCopyJump: true
+        });
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map);
+
+        Object.entries(AIRPORTS).forEach(([code, airport]) => {
+            const marker = L.circleMarker(airport.coords, {
+                radius: 6,
+                color: "#8cc7ff",
+                weight: 2,
+                fillColor: "#4b9cff",
+                fillOpacity: 1
+            }).addTo(map);
+
+            marker.bindPopup(`
+                <div class="map-popup">
+                    <strong>${code}</strong>
+                    <p>${escapeHTML(airport.name)}</p>
+                </div>
+            `);
+
+            airportLayers.push(marker);
+        });
+    }
+
+    // Build a gently curved path between two airport coordinates.
+    function createArc(start, end) {
+        const startLng = start[1];
+        let endLng = end[1];
+
+        // Use the shorter longitude direction across the map.
+        let deltaLng = endLng - startLng;
+
+        if (deltaLng > 180) {
+            endLng -= 360;
+            deltaLng = endLng - startLng;
+        } else if (deltaLng < -180) {
+            endLng += 360;
+            deltaLng = endLng - startLng;
+        }
+
+        const midpointLat = (start[0] + end[0]) / 2;
+        const midpointLng = (startLng + endLng) / 2;
+
+        // Slight curve offset for visual separation.
+        const distance = Math.sqrt(
+            Math.pow(end[0] - start[0], 2) +
+            Math.pow(deltaLng, 2)
+        );
+
+        const offset = Math.min(distance * 0.12, 12);
+
+        const controlLat = midpointLat + offset;
+        const controlLng = midpointLng;
+
+        const points = [];
+
+        for (let i = 0; i <= 30; i++) {
+            const t = i / 30;
+            const inverse = 1 - t;
+
+            const lat =
+                inverse * inverse * start[0] +
+                2 * inverse * t * controlLat +
+                t * t * end[0];
+
+            let lng =
+                inverse * inverse * startLng +
+                2 * inverse * t * controlLng +
+                t * t * endLng;
+
+            // Keep longitude values in Leaflet's normal range.
+            while (lng > 180) lng -= 360;
+            while (lng < -180) lng += 360;
+
+            points.push([lat, lng]);
+        }
+
+        return points;
+    }
+
+    function selectRoute(route) {
+        if (!route) return;
+
+        const rate = Number(route.disruption_rate || 0);
+
+        document.getElementById("routeDetails").innerHTML = `
+            <div class="eyebrow">ROUTE PERFORMANCE</div>
+            <div class="detail-route">
+                ${escapeHTML(route.departure_airport)}
+                <span style="color:#4b9cff">→</span>
+                ${escapeHTML(route.arrival_airport)}
+            </div>
+
+            <div class="detail-stats">
+                <div class="detail-stat">
+                    <span>Total Flights</span>
+                    <strong>${formatNumber(route.total_flights)}</strong>
+                </div>
+
+                <div class="detail-stat">
+                    <span>Disruption Rate</span>
+                    <strong class="${getRateClass(rate)}">${rate.toFixed(2)}%</strong>
+                </div>
+
+                <div class="detail-stat">
+                    <span>Delayed Flights</span>
+                    <strong>${formatNumber(route.delayed_flights)}</strong>
+                </div>
+
+                <div class="detail-stat">
+                    <span>Cancelled Flights</span>
+                    <strong>${formatNumber(route.cancelled_flights)}</strong>
+                </div>
+
+                <div class="detail-stat">
+                    <span>On-Time Flights</span>
+                    <strong>${formatNumber(route.on_time_flights)}</strong>
+                </div>
+
+                <div class="detail-stat">
+                    <span>Average Delay</span>
+                    <strong>${Number(route.average_delay_minutes || 0).toFixed(1)} min</strong>
+                </div>
+            </div>
+        `;
+    }
+
+    function drawRoutes(routes) {
+        routeLayers.forEach(layer => map.removeLayer(layer));
+        routeLayers = [];
+
+        routes.forEach(route => {
+            const origin = AIRPORTS[route.departure_airport];
+            const destination = AIRPORTS[route.arrival_airport];
+
+            if (!origin || !destination) return;
+
+            const rate = Number(route.disruption_rate || 0);
+            const color = getRouteColor(rate);
+
+            const line = L.polyline(
+                createArc(origin.coords, destination.coords),
+                {
+                    color: color,
+                    weight: Math.max(2, Math.min(5, 2 + rate / 30)),
+                    opacity: 0.75
+                }
+            ).addTo(map);
+
+            line.bindPopup(`
+                <div class="map-popup">
+                    <strong>${escapeHTML(getRouteName(route))}</strong>
+                    <p>Flights: ${formatNumber(route.total_flights)}</p>
+                    <p>Disruption: ${rate.toFixed(2)}%</p>
+                    <p>Average delay: ${Number(route.average_delay_minutes || 0).toFixed(1)} minutes</p>
+                </div>
+            `);
+
+            line.on("click", () => selectRoute(route));
+
+            routeLayers.push(line);
+        });
+    }
+
+    function populateAirportFilters() {
+        const originSelect = document.getElementById("originFilter");
+        const destinationSelect = document.getElementById("destinationFilter");
+
+        Object.keys(AIRPORTS).sort().forEach(code => {
+            const originOption = document.createElement("option");
+            originOption.value = code;
+            originOption.textContent = code;
+            originSelect.appendChild(originOption);
+
+            const destinationOption = document.createElement("option");
+            destinationOption.value = code;
+            destinationOption.textContent = code;
+            destinationSelect.appendChild(destinationOption);
+        });
+    }
+
+    function renderRouteTable(routes) {
+        const tbody = document.getElementById("routeTableBody");
+
+        if (!routes.length) {
+            tbody.innerHTML = `
+                <tr><td colspan="4" class="status-message">
+                    No routes match your filters.
+                </td></tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = routes.slice(0, 50).map((route, index) => `
+            <tr data-index="${index}">
+                <td class="route-name">${escapeHTML(getRouteName(route))}</td>
+                <td>${formatNumber(route.total_flights)}</td>
+                <td class="rate ${getRateClass(Number(route.disruption_rate))}">
+                    ${Number(route.disruption_rate || 0).toFixed(2)}%
+                </td>
+                <td>${Number(route.average_delay_minutes || 0).toFixed(1)} min</td>
+            </tr>
+        `).join("");
+
+        tbody.querySelectorAll("tr[data-index]").forEach(row => {
+            row.addEventListener("click", () => {
+                const route = routes[Number(row.dataset.index)];
+                selectRoute(route);
+
+                const origin = AIRPORTS[route.departure_airport];
+                const destination = AIRPORTS[route.arrival_airport];
+
+                if (origin && destination) {
+                    map.fitBounds(
+                        L.latLngBounds(origin.coords, destination.coords),
+                        { padding: [60, 60], maxZoom: 5 }
+                    );
+                }
+            });
+        });
+    }
+
+    function renderTopRoutes(routes) {
+        const tbody = document.getElementById("topRoutesBody");
+
+        const top = [...routes]
+            .sort((a, b) =>
+                Number(b.disruption_rate) - Number(a.disruption_rate)
+            )
+            .slice(0, 10);
+
+        if (!top.length) {
+            tbody.innerHTML = `
+                <tr><td colspan="6" class="status-message">
+                    No route data available.
+                </td></tr>
+            `;
+            return;
+        }
+
+        tbody.innerHTML = top.map((route, index) => `
+            <tr data-index="${index}">
+                <td>#${index + 1}</td>
+                <td class="route-name">${escapeHTML(getRouteName(route))}</td>
+                <td>${formatNumber(route.total_flights)}</td>
+                <td>${formatNumber(route.total_disruptions)}</td>
+                <td class="rate ${getRateClass(Number(route.disruption_rate))}">
+                    ${Number(route.disruption_rate || 0).toFixed(2)}%
+                </td>
+                <td>${Number(route.average_delay_minutes || 0).toFixed(1)} min</td>
+            </tr>
+        `).join("");
+
+        tbody.querySelectorAll("tr[data-index]").forEach(row => {
+            row.addEventListener("click", () => {
+                selectRoute(top[Number(row.dataset.index)]);
+            });
+        });
+    }
+
+    function updateKPIs(routes) {
+        const totalFlights = routes.reduce(
+            (sum, route) => sum + Number(route.total_flights || 0), 0
+        );
+
+        const totalDisruptions = routes.reduce(
+            (sum, route) => sum + Number(route.total_disruptions || 0), 0
+        );
+
+        const averageDisruption = totalFlights
+            ? (totalDisruptions / totalFlights) * 100
+            : 0;
+
+        const topRoute = [...routes].sort(
+            (a, b) => Number(b.disruption_rate) - Number(a.disruption_rate)
+        )[0];
+
+        document.getElementById("totalRoutes").textContent =
+            formatNumber(routes.length);
+
+        document.getElementById("totalFlights").textContent =
+            formatNumber(totalFlights);
+
+        document.getElementById("averageDisruption").textContent =
+            averageDisruption.toFixed(2) + "%";
+
+        if (topRoute) {
+            document.getElementById("topRoute").textContent =
+                `${topRoute.departure_airport} → ${topRoute.arrival_airport}`;
+
+            document.getElementById("topRouteNote").textContent =
+                `${Number(topRoute.disruption_rate).toFixed(2)}% disruption`;
+        }
+    }
+
+    function applyFilters() {
+        const origin = document.getElementById("originFilter").value;
+        const destination = document.getElementById("destinationFilter").value;
+        const minimumRate = Number(document.getElementById("disruptionFilter").value);
+        const search = document.getElementById("routeSearch").value
+            .trim().toUpperCase();
+
+        const filtered = allRoutes.filter(route => {
+            const matchesOrigin =
+                origin === "all" || route.departure_airport === origin;
+
+            const matchesDestination =
+                destination === "all" || route.arrival_airport === destination;
+
+            const matchesRate =
+                Number(route.disruption_rate || 0) >= minimumRate;
+
+            const matchesSearch =
+                !search ||
+                route.departure_airport.includes(search) ||
+                route.arrival_airport.includes(search);
+
+            return matchesOrigin &&
+                matchesDestination &&
+                matchesRate &&
+                matchesSearch;
+        });
+
+        renderRouteTable(filtered);
+
+        // Draw a manageable number of connections to keep the map readable.
+        drawRoutes(
+            [...filtered]
+                .sort((a, b) =>
+                    Number(b.total_flights) - Number(a.total_flights)
+                )
+                .slice(0, 50)
+        );
+    }
+
+    async function loadRouteData() {
+        try {
+            const response = await fetch("/api/advanced/routes");
+
+            if (!response.ok) {
+                throw new Error(`Route API returned HTTP ${response.status}`);
+            }
+
+            const data = await response.json();
+
+            if (!Array.isArray(data)) {
+                throw new Error("Unexpected route API response.");
+            }
+
+            allRoutes = data;
+
+            updateKPIs(allRoutes);
+            renderTopRoutes(allRoutes);
+            populateAirportFilters();
+            applyFilters();
+
+        } catch (error) {
+            console.error("Route loading error:", error);
+
+            document.getElementById("routeTableBody").innerHTML = `
+                <tr><td colspan="4" class="status-message">
+                    Unable to load route data. Check the Flask server and API.
+                </td></tr>
+            `;
+
+            document.getElementById("topRoutesBody").innerHTML = `
+                <tr><td colspan="6" class="status-message">
+                    Unable to load disrupted routes.
+                </td></tr>
+            `;
+        }
+    }
+
+    document.getElementById("originFilter")
+        .addEventListener("change", applyFilters);
+
+    document.getElementById("destinationFilter")
+        .addEventListener("change", applyFilters);
+
+    document.getElementById("disruptionFilter")
+        .addEventListener("change", applyFilters);
+
+    document.getElementById("routeSearch")
+        .addEventListener("input", applyFilters);
+
+    initializeMap();
+    loadRouteData();
+</script>
+
+</body>
+</html>

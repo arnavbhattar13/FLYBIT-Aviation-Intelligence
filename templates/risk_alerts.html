@@ -1,0 +1,507 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLYBIT | Early Warning Center</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #08111f;
+    --panel: #101d30;
+    --panel2: #14243a;
+    --border: #263850;
+    --text: #edf4ff;
+    --muted: #91a3ba;
+    --blue: #4b9cff;
+    --red: #ff666f;
+    --orange: #f5b84b;
+    --green: #43d6a0;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "DM Sans", sans-serif;
+}
+
+header {
+    padding: 22px 4%;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.logo {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.logo span { color: var(--blue); }
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.status {
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+button, select, input {
+    font: inherit;
+}
+
+button {
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 17px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+button:hover { opacity: .85; }
+
+.container {
+    max-width: 1450px;
+    margin: auto;
+    padding: 35px 4%;
+}
+
+.heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+h1 {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 30px;
+    margin: 0 0 8px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.eyebrow {
+    color: var(--blue);
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: 800;
+    margin-bottom: 10px;
+}
+
+.kpis {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 21px;
+}
+
+.kpi-label {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.kpi-value {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.red { color: var(--red); }
+.orange { color: var(--orange); }
+.blue { color: var(--blue); }
+.green { color: var(--green); }
+
+.filters {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+input, select {
+    width: 100%;
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 12px;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: var(--blue);
+}
+
+.section-title {
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    margin-bottom: 17px;
+}
+
+.alert-list {
+    display: grid;
+    gap: 13px;
+}
+
+.alert {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--orange);
+    border-radius: 11px;
+    padding: 19px;
+}
+
+.alert.critical { border-left-color: var(--red); }
+
+.alert-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.alert-title {
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.severity {
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    background: rgba(245,184,75,.12);
+    color: var(--orange);
+}
+
+.severity.critical {
+    background: rgba(255,102,111,.12);
+    color: var(--red);
+}
+
+.alert-message {
+    color: #c4d1e1;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 13px;
+}
+
+.alert-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.recommendation {
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: rgba(75,156,255,.08);
+    border: 1px solid rgba(75,156,255,.18);
+    border-radius: 8px;
+    color: #c6dcf8;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.empty, .loading, .error {
+    text-align: center;
+    padding: 45px 15px;
+    color: var(--muted);
+}
+
+.error { color: var(--red); }
+
+.disclaimer {
+    margin-top: 22px;
+    padding: 15px;
+    background: rgba(245,184,75,.07);
+    border: 1px solid rgba(245,184,75,.2);
+    border-radius: 9px;
+    color: #d6bd8a;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+footer {
+    padding: 25px 4%;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+}
+
+@media(max-width: 850px) {
+    .kpis { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media(max-width: 550px) {
+    .filters { grid-template-columns: 1fr; }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    h1 { font-size: 24px; }
+    .kpi-value { font-size: 25px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">FLY<span>BIT</span></div>
+    <div class="header-right">
+        <span class="status">● RISK ENGINE</span>
+        <button onclick="loadAlerts()">↻ Refresh</button>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="heading">
+        <div>
+            <div class="eyebrow">PHASE 17 · INTELLIGENCE SYSTEM</div>
+            <h1>Early Warning Center</h1>
+            <div class="subtitle">
+                Advanced airline and airport risk monitoring
+            </div>
+        </div>
+        <div class="subtitle" id="lastUpdated">Last updated: --</div>
+    </div>
+
+    <section class="kpis">
+        <div class="card">
+            <div class="kpi-label">Total Alerts</div>
+            <div class="kpi-value blue" id="totalAlerts">--</div>
+        </div>
+
+        <div class="card">
+            <div class="kpi-label">Critical Alerts</div>
+            <div class="kpi-value red" id="criticalAlerts">--</div>
+        </div>
+
+        <div class="card">
+            <div class="kpi-label">Warning Alerts</div>
+            <div class="kpi-value orange" id="warningAlerts">--</div>
+        </div>
+
+        <div class="card">
+            <div class="kpi-label">Monitored Categories</div>
+            <div class="kpi-value green" id="categories">--</div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="section-title">Alert Intelligence Feed</div>
+
+        <div class="filters">
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search airline, airport or alert..."
+                oninput="renderAlerts()"
+            >
+
+            <select id="severityFilter" onchange="renderAlerts()">
+                <option value="All">All Severities</option>
+                <option value="Critical">Critical</option>
+                <option value="Warning">Warning</option>
+            </select>
+
+            <select id="categoryFilter" onchange="renderAlerts()">
+                <option value="All">All Categories</option>
+                <option value="Airline Risk">Airline Risk</option>
+                <option value="Airport Risk">Airport Risk</option>
+                <option value="Flight Risk">Flight Risk</option>
+            </select>
+        </div>
+
+        <div id="alertList" class="alert-list">
+            <div class="loading">Loading risk intelligence...</div>
+        </div>
+    </section>
+
+    <div class="disclaimer">
+        <strong>Model limitation:</strong> These alerts are generated from
+        historical simulated flight data and FLYBIT's experimental weighted
+        risk model. They are not live operational warnings, real-time flight
+        predictions, or aviation safety assessments.
+    </div>
+
+</main>
+
+<footer>
+    FLYBIT Flight Disruption Intelligence Platform · Early Warning Center
+</footer>
+
+<script>
+let allAlerts = [];
+
+async function loadAlerts() {
+    const list = document.getElementById("alertList");
+    list.innerHTML = '<div class="loading">Loading risk intelligence...</div>';
+
+    try {
+        const response = await fetch("/api/risk-alerts");
+
+        if (!response.ok) {
+            throw new Error("API returned HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (data.status !== "success" || !Array.isArray(data.alerts)) {
+            throw new Error(data.message || "Invalid alert response");
+        }
+
+        allAlerts = data.alerts;
+
+        updateKPIs();
+        renderAlerts();
+
+        document.getElementById("lastUpdated").textContent =
+            "Last updated: " + new Date().toLocaleString();
+
+    } catch (error) {
+        list.innerHTML =
+            '<div class="error">Unable to load alerts: ' +
+            escapeHTML(error.message) + '</div>';
+    }
+}
+
+function updateKPIs() {
+    const critical = allAlerts.filter(
+        alert => alert.severity === "Critical"
+    ).length;
+
+    const warning = allAlerts.filter(
+        alert => alert.severity === "Warning"
+    ).length;
+
+    const categories = new Set(
+        allAlerts.map(alert => alert.category)
+    ).size;
+
+    document.getElementById("totalAlerts").textContent = allAlerts.length;
+    document.getElementById("criticalAlerts").textContent = critical;
+    document.getElementById("warningAlerts").textContent = warning;
+    document.getElementById("categories").textContent = categories;
+}
+
+function renderAlerts() {
+    const search = document.getElementById("searchInput")
+        .value.toLowerCase().trim();
+
+    const severity = document.getElementById("severityFilter").value;
+    const category = document.getElementById("categoryFilter").value;
+
+    const filtered = allAlerts.filter(alert => {
+        const searchable = [
+            alert.title,
+            alert.entity,
+            alert.message,
+            alert.category,
+            alert.recommendation
+        ].join(" ").toLowerCase();
+
+        return (
+            (!search || searchable.includes(search)) &&
+            (severity === "All" || alert.severity === severity) &&
+            (category === "All" || alert.category === category)
+        );
+    });
+
+    const list = document.getElementById("alertList");
+
+    if (!filtered.length) {
+        list.innerHTML =
+            '<div class="empty">No alerts match your filters.</div>';
+        return;
+    }
+
+    list.innerHTML = filtered.map(alert => {
+        const critical = alert.severity === "Critical";
+
+        return `
+            <article class="alert ${critical ? "critical" : ""}">
+                <div class="alert-top">
+                    <div class="alert-title">
+                        ${escapeHTML(alert.title)}
+                    </div>
+
+                    <span class="severity ${critical ? "critical" : ""}">
+                        ${escapeHTML(alert.severity)}
+                    </span>
+                </div>
+
+                <div class="alert-message">
+                    ${escapeHTML(alert.message)}
+                </div>
+
+                <div class="alert-meta">
+                    <span>Category: ${escapeHTML(alert.category)}</span>
+                    <span>Entity: ${escapeHTML(alert.entity)}</span>
+                    <span>${escapeHTML(alert.metric)}: ${escapeHTML(alert.metric_value)}${alert.metric === "Disruption Rate" ? "%" : ""}</span>
+                    <span>Threshold: ${escapeHTML(alert.threshold)}</span>
+                </div>
+
+                <div class="recommendation">
+                    <strong>Recommended action:</strong>
+                    ${escapeHTML(alert.recommendation)}
+                </div>
+            </article>
+        `;
+    }).join("");
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+loadAlerts();
+</script>
+
+</body>
+</html>

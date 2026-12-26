@@ -1,0 +1,537 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLYBIT | Predictive Intelligence</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --bg: #080d18;
+    --panel: #111a2b;
+    --panel2: #162238;
+    --border: #263650;
+    --text: #edf3ff;
+    --muted: #91a1bb;
+    --blue: #55a7ff;
+    --green: #37d6a0;
+    --orange: #ffb454;
+    --red: #ff647c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+}
+
+header {
+    padding: 25px 4%;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.logo span { color: var(--blue); }
+
+.header-label {
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+main {
+    max-width: 1450px;
+    margin: auto;
+    padding: 35px 4%;
+}
+
+.heading {
+    margin-bottom: 25px;
+}
+
+.heading h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 30px;
+    margin: 0 0 8px;
+}
+
+.heading p {
+    color: var(--muted);
+    margin: 0;
+}
+
+.status {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #153b36;
+    color: var(--green);
+    font-size: 12px;
+    margin-top: 15px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 17px;
+    margin-bottom: 22px;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 21px;
+    min-width: 0;
+}
+
+.card-label {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 14px;
+}
+
+.card-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 29px;
+    font-weight: 700;
+}
+
+.card-sub {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 9px;
+}
+
+.green { color: var(--green); }
+.orange { color: var(--orange); }
+.blue { color: var(--blue); }
+
+.section-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 19px;
+    margin: 0 0 17px;
+}
+
+.chart-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.chart-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    min-width: 0;
+}
+
+.chart-wrap {
+    height: 310px;
+    position: relative;
+}
+
+.insight-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 17px;
+    margin-bottom: 22px;
+}
+
+.insight {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 19px;
+}
+
+.insight-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.insight-value {
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.disclaimer {
+    border: 1px solid #70562e;
+    background: #211b12;
+    color: #e9c58e;
+    border-radius: 12px;
+    padding: 17px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.error {
+    color: var(--red);
+    padding: 20px;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+button {
+    background: var(--blue);
+    color: #07111f;
+    border: 0;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@media(max-width: 950px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .chart-grid { grid-template-columns: 1fr; }
+}
+
+@media(max-width: 600px) {
+    main { padding: 25px 4%; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .card { padding: 14px; }
+    .card-value { font-size: 23px; }
+    .insight-grid { grid-template-columns: 1fr; }
+    .heading h1 { font-size: 24px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">FLY<span>BIT</span></div>
+    <div class="header-label">PREDICTIVE INTELLIGENCE SYSTEM</div>
+</header>
+
+<main>
+
+    <section class="heading">
+        <h1>Predictive Intelligence</h1>
+        <p>Historical trend analysis and experimental disruption forecasting.</p>
+        <div class="status">● EXPERIMENTAL FORECAST ENGINE</div>
+    </section>
+
+    <div id="loading" class="card">Loading predictive intelligence...</div>
+    <div id="error" class="error" hidden></div>
+
+    <div id="dashboard" hidden>
+
+        <section class="grid">
+
+            <div class="card">
+                <div class="card-label">NEXT MONTH FORECAST</div>
+                <div class="card-value blue" id="forecast">--</div>
+                <div class="card-sub" id="forecastMonth">Estimated disruption rate</div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">LATEST DISRUPTION RATE</div>
+                <div class="card-value" id="latest">--</div>
+                <div class="card-sub" id="latestMonth">Latest observed month</div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">3-MONTH MOVING AVERAGE</div>
+                <div class="card-value" id="average">--</div>
+                <div class="card-sub">Recent historical average</div>
+            </div>
+
+            <div class="card">
+                <div class="card-label">FORECAST CONFIDENCE INDICATOR</div>
+                <div class="card-value green" id="confidence">--</div>
+                <div class="card-sub" id="confidenceLevel">Experimental heuristic</div>
+            </div>
+
+        </section>
+
+        <section class="chart-grid">
+
+            <div class="chart-card">
+                <h2 class="section-title">Historical vs Predicted Disruption</h2>
+                <div class="chart-wrap">
+                    <canvas id="forecastChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h2 class="section-title">Moving Average Analysis</h2>
+                <div class="chart-wrap">
+                    <canvas id="averageChart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+        <h2 class="section-title">Forecast Intelligence</h2>
+
+        <section class="insight-grid">
+
+            <div class="insight">
+                <div class="insight-label">TREND DIRECTION</div>
+                <div class="insight-value" id="trend">--</div>
+            </div>
+
+            <div class="insight">
+                <div class="insight-label">FORECAST CHANGE</div>
+                <div class="insight-value" id="change">--</div>
+            </div>
+
+            <div class="insight">
+                <div class="insight-label">MONTHS ANALYZED</div>
+                <div class="insight-value" id="months">--</div>
+            </div>
+
+        </section>
+
+        <div class="disclaimer" id="disclaimer"></div>
+
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;margin-top:20px">
+        <button onclick="loadDashboard()">Refresh Data</button>
+    </div>
+
+</main>
+
+<footer>
+    FLYBIT Flight Disruption Intelligence Platform | Predictive Analytics
+</footer>
+
+<script>
+let forecastChart = null;
+let averageChart = null;
+
+function formatMonth(value) {
+    const date = new Date(value + "-01T00:00:00Z");
+
+    return date.toLocaleDateString("en-US", {
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC"
+    });
+}
+
+function createChart(canvasId, type, labels, datasets) {
+    const ctx = document.getElementById(canvasId);
+
+    return new Chart(ctx, {
+        type: type,
+        data: {
+            labels: labels,
+            datasets: datasets
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                intersect: false,
+                mode: "index"
+            },
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#edf3ff"
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: "#91a1bb" },
+                    grid: { color: "#263650" }
+                },
+                y: {
+                    beginAtZero: false,
+                    ticks: {
+                        color: "#91a1bb",
+                        callback: value => value + "%"
+                    },
+                    grid: { color: "#263650" }
+                }
+            }
+        }
+    });
+}
+
+async function loadDashboard() {
+    const loading = document.getElementById("loading");
+    const error = document.getElementById("error");
+    const dashboard = document.getElementById("dashboard");
+
+    loading.hidden = false;
+    error.hidden = true;
+    dashboard.hidden = true;
+
+    try {
+        const response = await fetch("/api/predictive-intelligence");
+
+        if (!response.ok) {
+            throw new Error("API returned HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (data.status !== "success") {
+            throw new Error(data.message || "Unable to load forecast.");
+        }
+
+        const summary = data.summary;
+        const confidence = data.confidence;
+        const history = data.historical_data;
+
+        document.getElementById("forecast").textContent =
+            summary.forecast_next_month.toFixed(2) + "%";
+
+        const latestMonthDate = new Date(
+            summary.latest_month + "-01T00:00:00Z"
+        );
+        latestMonthDate.setUTCMonth(latestMonthDate.getUTCMonth() + 1);
+
+        document.getElementById("forecastMonth").textContent =
+            "Estimated " + latestMonthDate.toLocaleDateString("en-US", {
+                month: "long",
+                year: "numeric",
+                timeZone: "UTC"
+            });
+
+        document.getElementById("latest").textContent =
+            summary.latest_disruption_rate.toFixed(2) + "%";
+
+        document.getElementById("latestMonth").textContent =
+            "Observed: " + formatMonth(summary.latest_month);
+
+        document.getElementById("average").textContent =
+            summary.three_month_moving_average.toFixed(2) + "%";
+
+        document.getElementById("confidence").textContent =
+            confidence.score.toFixed(2) + "/100";
+
+        document.getElementById("confidenceLevel").textContent =
+            confidence.level + " heuristic indicator";
+
+        document.getElementById("trend").textContent =
+            summary.trend_direction;
+
+        document.getElementById("change").textContent =
+            (summary.forecast_change > 0 ? "+" : "") +
+            summary.forecast_change.toFixed(2) + " pp";
+
+        document.getElementById("months").textContent =
+            summary.months_analyzed;
+
+        document.getElementById("disclaimer").textContent =
+            data.disclaimer + " Confidence is an experimental heuristic, not a calibrated probability.";
+
+        const labels = history.map(item => formatMonth(item.month));
+        const rates = history.map(item => item.disruption_rate);
+
+        const chartLabels = [...labels, "Forecast"];
+        const historicalSeries = [...rates, null];
+        const forecastSeries = [
+            ...Array(rates.length - 1).fill(null),
+            rates[rates.length - 1],
+            summary.forecast_next_month
+        ];
+
+        if (forecastChart) forecastChart.destroy();
+        if (averageChart) averageChart.destroy();
+
+        forecastChart = createChart(
+            "forecastChart",
+            "line",
+            chartLabels,
+            [
+                {
+                    label: "Historical disruption",
+                    data: historicalSeries,
+                    borderColor: "#55a7ff",
+                    backgroundColor: "rgba(85,167,255,0.12)",
+                    fill: true,
+                    tension: 0.35
+                },
+                {
+                    label: "Forecast",
+                    data: forecastSeries,
+                    borderColor: "#ffb454",
+                    backgroundColor: "#ffb454",
+                    borderDash: [7, 5],
+                    pointRadius: 5,
+                    tension: 0.2
+                }
+            ]
+        );
+
+        const movingAverages = rates.map((value, index) => {
+            const start = Math.max(0, index - 2);
+            const window = rates.slice(start, index + 1);
+
+            return window.reduce((sum, item) => sum + item, 0) /
+                window.length;
+        });
+
+        averageChart = createChart(
+            "averageChart",
+            "line",
+            labels,
+            [
+                {
+                    label: "Monthly disruption",
+                    data: rates,
+                    borderColor: "#55a7ff",
+                    tension: 0.3
+                },
+                {
+                    label: "3-month moving average",
+                    data: movingAverages,
+                    borderColor: "#37d6a0",
+                    borderDash: [6, 4],
+                    tension: 0.3
+                }
+            ]
+        );
+
+        loading.hidden = true;
+        dashboard.hidden = false;
+
+    } catch (err) {
+        loading.hidden = true;
+        error.hidden = false;
+        error.textContent = "Dashboard error: " + err.message;
+    }
+}
+
+loadDashboard();
+</script>
+
+</body>
+</html>

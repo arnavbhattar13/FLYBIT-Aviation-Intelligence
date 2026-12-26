@@ -1,0 +1,347 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLYBIT | Disruption Alert Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg:#080f1c;
+    --sidebar:#0b1423;
+    --panel:#101c2d;
+    --border:#1c2b40;
+    --text:#e9f0fa;
+    --muted:#8292a9;
+    --blue:#4b9cff;
+    --green:#43d6a0;
+    --red:#ff7474;
+    --orange:#f5b84b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"DM Sans",sans-serif;min-height:100vh}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:var(--sidebar);border-right:1px solid var(--border);padding:28px 18px;position:fixed;inset:0 auto 0 0;z-index:10}
+.brand{font-family:"Space Grotesk";font-size:27px;font-weight:700;margin-bottom:6px}
+.brand span{color:var(--blue)}
+.brand-sub{font-size:11px;color:var(--muted);letter-spacing:2px;margin-bottom:38px}
+.nav-label{font-size:10px;color:var(--muted);letter-spacing:1.5px;margin:24px 10px 12px}
+.nav-link{display:block;color:var(--muted);text-decoration:none;padding:12px 13px;border-radius:8px;font-size:13px;margin-bottom:5px;transition:.2s}
+.nav-link:hover,.nav-link.active{color:white;background:#172a42}
+.nav-link.active{border-left:3px solid var(--blue)}
+.main{margin-left:245px;width:calc(100% - 245px);padding:35px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:30px}
+.eyebrow{color:var(--blue);font-size:11px;letter-spacing:2px;font-weight:700;margin-bottom:8px}
+h1{font-family:"Space Grotesk";font-size:30px}
+.subtitle{color:var(--muted);font-size:13px;margin-top:7px}
+button{font-family:inherit}
+.refresh-button{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:8px;padding:11px 18px;cursor:pointer;font-weight:600}
+.refresh-button:hover{border-color:var(--blue)}
+.refresh-button:disabled{opacity:.6;cursor:wait}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:28px}
+.kpi-card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:21px;min-height:120px}
+.kpi-label{color:var(--muted);font-size:12px;margin-bottom:15px}
+.kpi-value{font-family:"Space Grotesk";font-size:31px;font-weight:700}
+.critical-value{color:var(--red)}
+.warning-value{color:var(--orange)}
+.info-value{color:var(--blue)}
+.section{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:23px;margin-bottom:22px}
+.section-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+h2{font-family:"Space Grotesk";font-size:18px}
+.section-description{color:var(--muted);font-size:12px;margin-top:5px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:15px}
+input,select{background:#0b1727;border:1px solid var(--border);color:var(--text);padding:11px 13px;border-radius:7px;font-family:inherit;font-size:12px;outline:none}
+input{flex:1;min-width:190px}
+select{min-width:150px}
+input:focus,select:focus{border-color:var(--blue)}
+.results-count{font-size:11px;color:var(--muted);margin-bottom:15px}
+.alert-list{display:grid;gap:12px}
+.alert-card{display:flex;gap:15px;align-items:flex-start;background:#0b1727;border:1px solid var(--border);border-left:4px solid var(--blue);border-radius:9px;padding:17px}
+.alert-card.critical{border-left-color:var(--red)}
+.alert-card.warning{border-left-color:var(--orange)}
+.alert-card.info{border-left-color:var(--blue)}
+.alert-icon{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.critical .alert-icon{background:#ff74741c}
+.warning .alert-icon{background:#f5b84b1c}
+.info .alert-icon{background:#4b9cff1c}
+.alert-content{flex:1;min-width:0}
+.alert-title{font-size:14px;font-weight:700;margin-bottom:6px}
+.alert-message{color:#aab8ca;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+.alert-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.tag{padding:5px 9px;border-radius:5px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.tag.critical{color:var(--red);background:#ff74741c}
+.tag.warning{color:var(--orange);background:#f5b84b1c}
+.tag.info{color:var(--blue);background:#4b9cff1c}
+.loading,.empty,.error{color:var(--muted);text-align:center;padding:35px 15px;font-size:13px}
+.error{color:var(--red)}
+.footer-note{color:var(--muted);font-size:11px;text-align:center;padding:18px}
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:750px){
+.sidebar{position:relative;width:100%;height:auto;border-right:0;border-bottom:1px solid var(--border)}
+.layout{display:block}
+.main{margin-left:0;width:100%;padding:22px 15px}
+.brand-sub{margin-bottom:15px}
+.nav-label{margin-top:12px}
+.kpi-grid{grid-template-columns:1fr 1fr;gap:10px}
+.kpi-card{padding:15px}
+h1{font-size:24px}
+}
+@media(max-width:420px){.kpi-grid{grid-template-columns:1fr}}
+</style>
+</head>
+
+<body>
+<div class="layout">
+<aside class="sidebar">
+    <div class="brand">FLY<span>BIT</span></div>
+    <div class="brand-sub">FLIGHT INTELLIGENCE</div>
+
+    <div class="nav-label">OVERVIEW</div>
+    <a href="/" class="nav-link">Dashboard</a>
+    <a href="/analytics" class="nav-link">Advanced Analytics</a>
+    <a href="/routes" class="nav-link">Route Intelligence</a>
+    <a href="/airports" class="nav-link">Airport Intelligence</a>
+
+    <div class="nav-label">OPERATIONS</div>
+    <a href="/#flight-explorer" class="nav-link">Flight Explorer</a>
+    <a href="/alerts" class="nav-link active">Disruption Alerts</a>
+
+    <div class="nav-label">PLATFORM</div>
+    <a href="/health" class="nav-link">System Health</a>
+</aside>
+
+<main class="main">
+    <div class="topbar">
+        <div>
+            <div class="eyebrow">OPERATIONAL MONITORING</div>
+            <h1>Disruption Alert Center</h1>
+            <p class="subtitle">Monitor severe delays, airline performance and airport disruptions.</p>
+        </div>
+        <button class="refresh-button" id="refreshButton">↻ Refresh Alerts</button>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Total Alerts</div><div class="kpi-value" id="totalAlerts">--</div></div>
+        <div class="kpi-card"><div class="kpi-label">Critical Alerts</div><div class="kpi-value critical-value" id="criticalAlerts">--</div></div>
+        <div class="kpi-card"><div class="kpi-label">Warning Alerts</div><div class="kpi-value warning-value" id="warningAlerts">--</div></div>
+        <div class="kpi-card"><div class="kpi-label">Information Alerts</div><div class="kpi-value info-value" id="infoAlerts">--</div></div>
+    </div>
+
+    <section class="section">
+        <div class="section-header">
+            <div>
+                <h2>Active Disruption Alerts</h2>
+                <p class="section-description">Alerts are generated automatically from the FLYBIT dataset.</p>
+            </div>
+            <div id="lastUpdated" class="section-description">Waiting for data...</div>
+        </div>
+
+        <div class="filters">
+            <input type="text" id="searchAlerts" placeholder="Search airline, airport or alert...">
+
+            <select id="severityFilter">
+                <option value="all">All Severities</option>
+                <option value="critical">Critical</option>
+                <option value="warning">Warning</option>
+                <option value="info">Information</option>
+            </select>
+
+            <select id="typeFilter">
+                <option value="all">All Alert Types</option>
+                <option value="severe_delay">Severe Flight Delay</option>
+                <option value="airline_delay">Airline Delay</option>
+                <option value="airport_disruption">Airport Disruption</option>
+                <option value="cancellation_summary">Cancellation</option>
+            </select>
+
+            <select id="sortFilter">
+                <option value="severity">Sort: Critical First</option>
+                <option value="delay">Sort: Highest Delay</option>
+                <option value="airline">Sort: Airline A-Z</option>
+            </select>
+        </div>
+
+        <div id="resultsCount" class="results-count">Waiting for alerts...</div>
+        <div id="alertList" class="alert-list">
+            <div class="loading">Loading disruption alerts...</div>
+        </div>
+    </section>
+
+    <div class="footer-note">
+        FLYBIT Flight Disruption Intelligence Platform · Simulated Dataset · Not Live Flight Tracking
+    </div>
+</main>
+</div>
+
+<script>
+let allAlerts = [];
+let refreshTimer = null;
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    })[character]);
+}
+
+function getSeverity(alert) {
+    const severity = String(alert.severity || "info").toLowerCase();
+    return ["critical","warning","info"].includes(severity) ? severity : "info";
+}
+
+function getAlertIcon(severity) {
+    if (severity === "critical") return "⚠";
+    if (severity === "warning") return "◈";
+    return "ⓘ";
+}
+
+function updateKPIs() {
+    document.getElementById("totalAlerts").textContent = allAlerts.length;
+    document.getElementById("criticalAlerts").textContent =
+        allAlerts.filter(a => getSeverity(a) === "critical").length;
+    document.getElementById("warningAlerts").textContent =
+        allAlerts.filter(a => getSeverity(a) === "warning").length;
+    document.getElementById("infoAlerts").textContent =
+        allAlerts.filter(a => getSeverity(a) === "info").length;
+}
+
+function sortAlerts(alerts) {
+    const sortBy = document.getElementById("sortFilter").value;
+    const sorted = [...alerts];
+
+    if (sortBy === "severity") {
+        const priority = {critical:0,warning:1,info:2};
+        sorted.sort((a,b) =>
+            priority[getSeverity(a)] - priority[getSeverity(b)]
+        );
+    } else if (sortBy === "delay") {
+        sorted.sort((a,b) =>
+            (Number(b.delay_minutes) || 0) - (Number(a.delay_minutes) || 0)
+        );
+    } else if (sortBy === "airline") {
+        sorted.sort((a,b) =>
+            String(a.airline || "").localeCompare(String(b.airline || ""))
+        );
+    }
+
+    return sorted;
+}
+
+function renderAlerts() {
+    const search = document.getElementById("searchAlerts").value.toLowerCase().trim();
+    const severity = document.getElementById("severityFilter").value;
+    const type = document.getElementById("typeFilter").value;
+
+    const filtered = allAlerts.filter(alert => {
+        const searchableText = [
+            alert.title,alert.message,alert.airline,alert.airport,alert.type
+        ].join(" ").toLowerCase();
+
+        return searchableText.includes(search) &&
+            (severity === "all" || getSeverity(alert) === severity) &&
+            (type === "all" || alert.type === type);
+    });
+
+    const sorted = sortAlerts(filtered);
+    const container = document.getElementById("alertList");
+
+    document.getElementById("resultsCount").textContent =
+        `Showing ${sorted.length} of ${allAlerts.length} alerts`;
+
+    if (!sorted.length) {
+        container.innerHTML = `<div class="empty">No alerts match your selected filters.</div>`;
+        return;
+    }
+
+    container.innerHTML = sorted.map(alert => {
+        const level = getSeverity(alert);
+        const airline = alert.airline
+            ? `<span class="tag info">${escapeHTML(alert.airline)}</span>` : "";
+        const airport = alert.airport
+            ? `<span class="tag info">${escapeHTML(alert.airport)}</span>` : "";
+
+        const delay = Number(alert.delay_minutes);
+        const delayTag = Number.isFinite(delay)
+            ? `<span class="tag warning">${delay} min delay</span>` : "";
+
+        const alertType = String(alert.type || "general_alert").replace(/_/g," ");
+
+        return `
+            <article class="alert-card ${level}">
+                <div class="alert-icon">${getAlertIcon(level)}</div>
+                <div class="alert-content">
+                    <div class="alert-title">${escapeHTML(alert.title || "Flight Disruption Alert")}</div>
+                    <div class="alert-message">${escapeHTML(alert.message || "Disruption detected.")}</div>
+                    <div class="alert-meta">
+                        <span class="tag ${level}">${escapeHTML(level)}</span>
+                        <span class="tag info">${escapeHTML(alertType)}</span>
+                        ${airline}
+                        ${airport}
+                        ${delayTag}
+                    </div>
+                </div>
+            </article>
+        `;
+    }).join("");
+}
+
+async function loadAlerts() {
+    const container = document.getElementById("alertList");
+    const button = document.getElementById("refreshButton");
+
+    button.disabled = true;
+    button.textContent = "↻ Loading...";
+
+    try {
+        const response = await fetch("/api/alerts", {
+            method:"GET",
+            cache:"no-store"
+        });
+
+        if (!response.ok) {
+            throw new Error("Server returned HTTP " + response.status);
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data.alerts)) {
+            throw new Error("Invalid API response: alerts array missing.");
+        }
+
+        allAlerts = data.alerts;
+        updateKPIs();
+        renderAlerts();
+
+        document.getElementById("lastUpdated").textContent =
+            "Updated: " + new Date().toLocaleString();
+
+    } catch(error) {
+        console.error("FLYBIT Alerts Error:",error);
+        container.innerHTML = `
+            <div class="error">
+                <strong>Unable to load alerts.</strong><br><br>
+                ${escapeHTML(error.message)}<br><br>
+                Please check your Flask server and refresh.
+            </div>
+        `;
+        document.getElementById("resultsCount").textContent = "Unable to load alerts";
+    } finally {
+        button.disabled = false;
+        button.textContent = "↻ Refresh Alerts";
+    }
+}
+
+document.getElementById("refreshButton").addEventListener("click",loadAlerts);
+document.getElementById("searchAlerts").addEventListener("input",renderAlerts);
+document.getElementById("severityFilter").addEventListener("change",renderAlerts);
+document.getElementById("typeFilter").addEventListener("change",renderAlerts);
+document.getElementById("sortFilter").addEventListener("change",renderAlerts);
+
+loadAlerts();
+refreshTimer = setInterval(loadAlerts,60000);
+</script>
+</body>
+</html>

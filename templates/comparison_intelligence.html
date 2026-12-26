@@ -1,0 +1,505 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLYBIT | Comparative Intelligence</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+    --bg:#080d18;
+    --panel:#111a2b;
+    --panel2:#162238;
+    --border:#25334a;
+    --text:#edf3ff;
+    --muted:#8998ae;
+    --blue:#5595ff;
+    --green:#27d7a0;
+    --red:#ff657b;
+    --yellow:#ffc766;
+}
+* {box-sizing:border-box}
+body {
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'DM Sans',sans-serif;
+}
+header {
+    padding:23px 4%;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+.brand {
+    font:700 23px 'Space Grotesk';
+    letter-spacing:1px;
+}
+.brand span {color:var(--blue)}
+.header-note {color:var(--muted);font-size:11px}
+main {max-width:1600px;margin:auto;padding:30px 4%}
+.heading {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-bottom:25px;
+}
+h1 {font:700 29px 'Space Grotesk';margin:0 0 7px}
+.subtitle {font-size:13px;color:var(--muted)}
+button {
+    background:var(--panel2);
+    color:white;
+    border:1px solid var(--border);
+    padding:11px 17px;
+    border-radius:8px;
+    cursor:pointer;
+    font-weight:600;
+}
+button:hover {border-color:var(--blue)}
+.kpis {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:15px;
+    margin-bottom:22px;
+}
+.card {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:13px;
+    padding:20px;
+    min-width:0;
+}
+.kpi-label {color:var(--muted);font-size:11px;margin-bottom:12px}
+.kpi-value {font:700 25px 'Space Grotesk'}
+.kpi-note {color:var(--muted);font-size:11px;margin-top:7px}
+.grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:18px;
+    margin-bottom:22px;
+}
+.section-title {
+    font:600 17px 'Space Grotesk';
+    margin:0 0 18px;
+}
+.chart-wrap {height:300px;position:relative}
+.table-scroll {overflow-x:auto}
+table {width:100%;border-collapse:collapse;min-width:650px;font-size:12px}
+th {
+    color:var(--muted);
+    text-align:left;
+    padding:13px 11px;
+    border-bottom:1px solid var(--border);
+}
+td {padding:13px 11px;border-bottom:1px solid #202d42}
+tbody tr:hover {background:#17243a}
+.score {font-weight:700}
+.best {color:var(--green)}
+.bad {color:var(--red)}
+.tabs {
+    display:flex;
+    gap:9px;
+    margin-bottom:17px;
+    flex-wrap:wrap;
+}
+.tab.active {background:#203c65;border-color:var(--blue)}
+.comparison-controls {
+    display:grid;
+    grid-template-columns:1fr 1fr auto;
+    gap:12px;
+    margin-bottom:20px;
+}
+select {
+    width:100%;
+    padding:12px;
+    border-radius:8px;
+    background:var(--panel2);
+    color:white;
+    border:1px solid var(--border);
+}
+.result {
+    display:none;
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:20px;
+    margin-top:15px;
+    line-height:1.8;
+}
+.winner {color:var(--green);font-weight:700}
+.loading {color:var(--muted);padding:20px 0}
+.error {color:var(--red);font-size:13px;margin-top:10px}
+.notice {
+    margin-top:22px;
+    padding:16px;
+    border:1px solid var(--border);
+    border-radius:10px;
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.7;
+}
+@media(max-width:900px) {
+    .kpis {grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:650px) {
+    .grid {grid-template-columns:1fr}
+    .comparison-controls {grid-template-columns:1fr}
+    h1 {font-size:24px}
+}
+</style>
+</head>
+
+<body>
+<header>
+    <div class="brand">FLY<span>BIT</span></div>
+    <div class="header-note">COMPARATIVE INTELLIGENCE ENGINE</div>
+</header>
+
+<main>
+    <div class="heading">
+        <div>
+            <h1>Comparative Intelligence</h1>
+            <div class="subtitle">Airline and airport performance benchmarking</div>
+        </div>
+        <button onclick="loadData()">↻ Refresh</button>
+    </div>
+
+    <div id="loading" class="loading">Loading comparison intelligence...</div>
+    <div id="error" class="error"></div>
+
+    <section class="kpis">
+        <div class="card">
+            <div class="kpi-label">AIRLINES ANALYZED</div>
+            <div class="kpi-value" id="airlineCount">—</div>
+            <div class="kpi-note">Airline performance ranking</div>
+        </div>
+        <div class="card">
+            <div class="kpi-label">AIRPORTS ANALYZED</div>
+            <div class="kpi-value" id="airportCount">—</div>
+            <div class="kpi-note">Airport reliability ranking</div>
+        </div>
+        <div class="card">
+            <div class="kpi-label">TOP AIRLINE</div>
+            <div class="kpi-value" id="bestAirline">—</div>
+            <div class="kpi-note" id="bestAirlineScore">Performance score</div>
+        </div>
+        <div class="card">
+            <div class="kpi-label">TOP AIRPORT</div>
+            <div class="kpi-value" id="bestAirport">—</div>
+            <div class="kpi-note" id="bestAirportScore">Reliability score</div>
+        </div>
+    </section>
+
+    <section class="grid">
+        <div class="card">
+            <h2 class="section-title">Airline Performance Ranking</h2>
+            <div class="chart-wrap"><canvas id="airlineChart"></canvas></div>
+        </div>
+        <div class="card">
+            <h2 class="section-title">Airport Reliability Ranking</h2>
+            <div class="chart-wrap"><canvas id="airportChart"></canvas></div>
+        </div>
+        <div class="card">
+            <h2 class="section-title">Airline Delay Rate Comparison</h2>
+            <div class="chart-wrap"><canvas id="delayChart"></canvas></div>
+        </div>
+        <div class="card">
+            <h2 class="section-title">Airport Disruption Rate Comparison</h2>
+            <div class="chart-wrap"><canvas id="disruptionChart"></canvas></div>
+        </div>
+    </section>
+
+    <section class="card" style="margin-bottom:22px">
+        <h2 class="section-title">Direct Comparison Tool</h2>
+
+        <div class="tabs">
+            <button class="tab active" id="airlineTab" onclick="switchMode('airline')">Compare Airlines</button>
+            <button class="tab" id="airportTab" onclick="switchMode('airport')">Compare Airports</button>
+        </div>
+
+        <div class="comparison-controls">
+            <select id="firstOption"></select>
+            <select id="secondOption"></select>
+            <button onclick="compareSelected()">Compare Now</button>
+        </div>
+
+        <div id="comparisonResult" class="result"></div>
+        <div id="comparisonError" class="error"></div>
+    </section>
+
+    <section class="card" style="margin-bottom:22px">
+        <h2 class="section-title">Airline Performance Leaderboard</h2>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>RANK</th><th>AIRLINE</th><th>FLIGHTS</th>
+                        <th>ON TIME</th><th>DELAY RATE</th>
+                        <th>AVG DELAY</th><th>PERFORMANCE SCORE</th>
+                    </tr>
+                </thead>
+                <tbody id="airlineTable"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 class="section-title">Airport Reliability Leaderboard</h2>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>RANK</th><th>AIRPORT</th><th>DEPARTURES</th>
+                        <th>ON TIME</th><th>DISRUPTION</th>
+                        <th>AVG DELAY</th><th>RELIABILITY SCORE</th>
+                    </tr>
+                </thead>
+                <tbody id="airportTable"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="notice">
+        <strong>Data and Model Notice:</strong>
+        All results use historical simulated flight records.
+        Airline performance and airport reliability scores are experimental
+        indicators, not live operational measurements or safety assessments.
+    </div>
+</main>
+
+<script>
+let data = null;
+let mode = "airline";
+let charts = {};
+
+function fmt(v) {
+    return Number(v || 0).toFixed(2);
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;",
+        '"':"&quot;", "'":"&#39;"
+    }[c]));
+}
+
+function makeChart(id, labels, values, label, color) {
+    if (charts[id]) charts[id].destroy();
+
+    charts[id] = new Chart(document.getElementById(id), {
+        type:"bar",
+        data:{
+            labels,
+            datasets:[{
+                label,
+                data:values,
+                backgroundColor:color,
+                borderRadius:5
+            }]
+        },
+        options:{
+            indexAxis:"y",
+            responsive:true,
+            maintainAspectRatio:false,
+            plugins:{
+                legend:{labels:{color:"#aab8cc"}}
+            },
+            scales:{
+                x:{
+                    ticks:{color:"#8998ae"},
+                    grid:{color:"#25334a"}
+                },
+                y:{
+                    ticks:{color:"#aab8cc"},
+                    grid:{color:"#25334a"}
+                }
+            }
+        }
+    });
+}
+
+function populateSelects() {
+    const first = document.getElementById("firstOption");
+    const second = document.getElementById("secondOption");
+
+    const items = mode === "airline"
+        ? data.airline_rankings.map(x => x.airline)
+        : data.airport_rankings.map(x => x.airport);
+
+    first.innerHTML = items.map(x =>
+        `<option value="${escapeHTML(x)}">${escapeHTML(x)}</option>`
+    ).join("");
+
+    second.innerHTML = items.map(x =>
+        `<option value="${escapeHTML(x)}">${escapeHTML(x)}</option>`
+    ).join("");
+
+    if (items.length > 1) second.selectedIndex = 1;
+}
+
+function switchMode(newMode) {
+    mode = newMode;
+
+    document.getElementById("airlineTab").classList.toggle("active", mode === "airline");
+    document.getElementById("airportTab").classList.toggle("active", mode === "airport");
+
+    document.getElementById("comparisonResult").style.display = "none";
+    document.getElementById("comparisonError").textContent = "";
+
+    populateSelects();
+}
+
+function renderTables() {
+    document.getElementById("airlineTable").innerHTML =
+        data.airline_rankings.map((a, i) => `
+            <tr>
+                <td>${i+1}</td>
+                <td>${escapeHTML(a.airline)}</td>
+                <td>${Number(a.total_flights).toLocaleString("en-IN")}</td>
+                <td>${fmt(a.on_time_rate)}%</td>
+                <td>${fmt(a.delay_rate)}%</td>
+                <td>${fmt(a.average_delay_minutes)} min</td>
+                <td class="score">${fmt(a.performance_score)}</td>
+            </tr>
+        `).join("");
+
+    document.getElementById("airportTable").innerHTML =
+        data.airport_rankings.map((a, i) => `
+            <tr>
+                <td>${i+1}</td>
+                <td>${escapeHTML(a.airport)}</td>
+                <td>${Number(a.total_departures).toLocaleString("en-IN")}</td>
+                <td>${Number(a.on_time_flights).toLocaleString("en-IN")}</td>
+                <td>${fmt(a.disruption_rate)}%</td>
+                <td>${fmt(a.average_delay_minutes)} min</td>
+                <td class="score">${fmt(a.reliability_score)}</td>
+            </tr>
+        `).join("");
+}
+
+async function compareSelected() {
+    const first = document.getElementById("firstOption").value;
+    const second = document.getElementById("secondOption").value;
+    const resultBox = document.getElementById("comparisonResult");
+    const errorBox = document.getElementById("comparisonError");
+
+    resultBox.style.display = "none";
+    errorBox.textContent = "";
+
+    if (!first || !second || first === second) {
+        errorBox.textContent = "Select two different items to compare.";
+        return;
+    }
+
+    const endpoint = mode === "airline"
+        ? `/api/compare-airlines/${encodeURIComponent(first)}/${encodeURIComponent(second)}`
+        : `/api/compare-airports/${encodeURIComponent(first)}/${encodeURIComponent(second)}`;
+
+    try {
+        const response = await fetch(endpoint);
+        const result = await response.json();
+
+        if (!response.ok || result.status !== "success") {
+            throw new Error(result.message || "Comparison failed.");
+        }
+
+        const isAirline = mode === "airline";
+        const a = isAirline ? result.first_airline : result.first_airport;
+        const b = isAirline ? result.second_airline : result.second_airport;
+        const scoreKey = isAirline ? "performance_score" : "reliability_score";
+        const metricName = isAirline ? "Performance score" : "Reliability score";
+
+        resultBox.innerHTML = `
+            <h3>${escapeHTML(a.airline || a.airport)} vs ${escapeHTML(b.airline || b.airport)}</h3>
+            <p>${metricName}: <strong>${fmt(a[scoreKey])}</strong> vs <strong>${fmt(b[scoreKey])}</strong></p>
+            <p>Score difference: <strong>${fmt(result.score_difference)}</strong></p>
+            <p>Winner: <span class="winner">${escapeHTML(result.winner)}</span></p>
+        `;
+
+        resultBox.style.display = "block";
+
+    } catch (error) {
+        errorBox.textContent = error.message;
+    }
+}
+
+async function loadData() {
+    document.getElementById("loading").style.display = "block";
+    document.getElementById("error").textContent = "";
+
+    try {
+        const response = await fetch("/api/comparison-intelligence");
+        if (!response.ok) throw new Error("API error: " + response.status);
+
+        data = await response.json();
+
+        if (data.status !== "success") {
+            throw new Error(data.message || "Unable to load comparison data.");
+        }
+
+        const s = data.summary;
+
+        document.getElementById("airlineCount").textContent = s.total_airlines;
+        document.getElementById("airportCount").textContent = s.total_airports;
+        document.getElementById("bestAirline").textContent = s.best_airline;
+        document.getElementById("bestAirlineScore").textContent =
+            "Score: " + fmt(s.best_airline_score);
+
+        document.getElementById("bestAirport").textContent = s.most_reliable_airport;
+        document.getElementById("bestAirportScore").textContent =
+            "Score: " + fmt(s.most_reliable_airport_score);
+
+        makeChart(
+            "airlineChart",
+            data.airline_rankings.map(x => x.airline),
+            data.airline_rankings.map(x => x.performance_score),
+            "Performance score",
+            "#5595ff"
+        );
+
+        makeChart(
+            "airportChart",
+            data.airport_rankings.map(x => x.airport),
+            data.airport_rankings.map(x => x.reliability_score),
+            "Reliability score",
+            "#27d7a0"
+        );
+
+        makeChart(
+            "delayChart",
+            data.airline_rankings.map(x => x.airline),
+            data.airline_rankings.map(x => x.delay_rate),
+            "Delay rate (%)",
+            "#ff657b"
+        );
+
+        makeChart(
+            "disruptionChart",
+            data.airport_rankings.map(x => x.airport),
+            data.airport_rankings.map(x => x.disruption_rate),
+            "Disruption rate (%)",
+            "#ffc766"
+        );
+
+        renderTables();
+        populateSelects();
+
+    } catch(error) {
+        document.getElementById("error").textContent = error.message;
+    } finally {
+        document.getElementById("loading").style.display = "none";
+    }
+}
+
+loadData();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+
+data/raw/*
+!data/raw/*.py
+!data/raw/.gitkeep
+
+data/processed/*
+!data/processed/.gitkeep
+
+data/warehouse/*
+!data/warehouse/.gitkeep
+
+.DS_Store
