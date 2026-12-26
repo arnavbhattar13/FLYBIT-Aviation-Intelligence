@@ -29,6 +29,20 @@ The platform combines aviation analytics, risk monitoring, predictive intelligen
 
 It transforms simulated flight records into meaningful operational insights through interactive dashboards, analytical tools, and AI-assisted querying.
 
+## 📸 Application Screenshots
+
+### Main Dashboard
+![FLYBIT Dashboard](screenshots/dashboard.png)
+
+### Flight Explorer
+![Flight Explorer](screenshots/flight-explorer.png)
+
+### Advanced Analytics
+![Analytics](screenshots/analytics.png)
+
+### AI Assistant
+![AI Assistant](screenshots/ai-assistant.png)
+
 ## 🚀 Key Features
 
 ### 1. Aviation Dashboard
